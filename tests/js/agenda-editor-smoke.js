@@ -2,7 +2,7 @@ const assert = require('assert');
 const {
     FakeButton,
     FakeElement,
-} = require('../../../localbase/tests/js/helpers/fake-dom.js');
+} = require('../../../test-harness/js/helpers/fake-dom.js');
 
 const uiState = {
     notices: [],
