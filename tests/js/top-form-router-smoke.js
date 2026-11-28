@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { createElementMap } = require('../../../localbase/tests/js/helpers/fake-dom.js');
+const { createElementMap } = require('../../../test-harness/js/helpers/fake-dom.js');
 
 const elements = createElementMap([
     'content',
