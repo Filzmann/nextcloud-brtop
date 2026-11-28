@@ -8,8 +8,7 @@ require_once $appRoot . '/vendor/flz-shared/php/vendor/autoload.php';
 
 spl_autoload_register(static function (string $class) use ($workspaceRoot, $appRoot): void {
     $prefixes = [
-        'OCA\\LocalBase\\Tests\\Support\\' => $workspaceRoot . '/localbase/tests/Support/',
-        'OCA\\LocalBase\\' => $workspaceRoot . '/localbase/lib/',
+        'OCA\\LocalBase\\Tests\\Support\\' => $workspaceRoot . '/test-harness/Support/',
         'OCA\\FlzDataProtection\\' => $appRoot . '/tests/stubs/FlzDataProtection/',
         'OCA\\FlzPermissionMatrix\\' => $workspaceRoot . '/flz_permission_matrix/lib/',
         'OCA\\BrSprechstundenbuch\\' => $workspaceRoot . '/brsprechstundenbuch/lib/',
@@ -29,5 +28,5 @@ spl_autoload_register(static function (string $class) use ($workspaceRoot, $appR
     }
 });
 
-require_once $workspaceRoot . '/localbase/tests/Support/assertions.php';
+require_once $workspaceRoot . '/test-harness/Support/assertions.php';
 require_once __DIR__ . '/helpers.php';
