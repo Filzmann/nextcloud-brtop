@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- JavaScript-L10N-Collector erkennt app-eigene Übersetzungsschlüssel wieder; eine synthetische Positiv-/Fremd-App-Probe sichert das bestehende Gate ab.
+- Dokumentvorlageneditor übersetzt Labels, Versionsstatus und ODT-Vorschau genau einmal; der UI-Smoke prüft den englischen Katalog und verweigerte Vorschau ohne Datei.
+
 - Unreleased: Cross-App-Consumer „Bericht aus den Sprechstunden“ — `SprechstundenberichtGateway` (fail-closed, V1-Vertrag `brsprechstundenbuch`) + `SprechstundenberichtService::appendToMeeting` hängt an `planNextRegular` den TOP „Bericht aus den Sprechstunden“ mit Sub-TOP je Sprechstunde (Metadaten: Datum, Mitglied, Anzahlen) an; ohne Provider bleibt die Sitzung unverändert. Tests inkl. Stichtag-Logik und Negativfälle; CI checkt brsprechstundenbuch für den Vertrag aus.
 
 - min-version auf Nextcloud 33 angehoben: NC 29–32 sind offiziell EOL (25.11.2026); der RC-Kompatibilitätsgate zeigte auf NC 29 eine nicht vorhandene private API (`AppManager::getEnabledApps()`).

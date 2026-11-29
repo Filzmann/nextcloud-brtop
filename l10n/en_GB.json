@@ -480,6 +480,13 @@
   "wirklich löschen? Untergeordnete TOPs werden ebenfalls gelöscht.": "really delete? Subordinate agenda items will also be deleted.",
   "§ 100 BetrVG": "§ 100 BetrVG",
   "§ 102 BetrVG": "§ 102 BetrVG",
-  "§ 99 BetrVG": "§ 99 BetrVG"
-}
+  "§ 99 BetrVG": "§ 99 BetrVG",
+  "Einladungs-E-Mail": "Invitation email",
+  "Einladung (Markdown)": "Invitation (Markdown)",
+  "Beschluss (Markdown)": "Resolution (Markdown)",
+  "eingebaut": "built-in",
+  "freigegeben": "approved",
+  "{template} · Version {version} · {status}": "{template} · Version {version} · {status}",
+  "Die ODT-Vorlage ist gültig und kann verwendet werden.": "The ODT template is valid and can be used."
+ }
 }

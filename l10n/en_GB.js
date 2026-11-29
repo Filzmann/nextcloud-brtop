@@ -1,6 +1,13 @@
 OC.L10N.register(
     "brtop",
     {
+    "Einladungs-E-Mail" : "Invitation email",
+    "Einladung (Markdown)" : "Invitation (Markdown)",
+    "Beschluss (Markdown)" : "Resolution (Markdown)",
+    "eingebaut" : "built-in",
+    "freigegeben" : "approved",
+    "{template} · Version {version} · {status}" : "{template} · Version {version} · {status}",
+    "Die ODT-Vorlage ist gültig und kann verwendet werden." : "The ODT template is valid and can be used.",
   "Sprechstunde vom {datum} ({mitglied}): {eintraege} Einträge ({wichtige} wichtig), {faelle} Einzelfälle.":"Consultation hour on {date} ({member}): {entries} entries ({important} important), {cases} individual cases.",
   "Sprechstundenbericht {datum} ({mitglied})":"Consultation-hours report {date} ({member})",
   "Der kanonische BR-Rollenvertrag (flz_permission_matrix V1) ist nicht gültig verfügbar; BRTop verweigert fachliche Rechte.":"The canonical BR role contract (flz_permission_matrix V1) is not validly available; BRTop denies business rights.",
