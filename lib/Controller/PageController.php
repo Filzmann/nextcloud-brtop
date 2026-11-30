@@ -35,7 +35,7 @@ class PageController extends Controller {
         // flz_data_protection mit bestätigter Datenschutzrolle verfügbar ist.
         $dpActive = false;
         try {
-            $caps = \OCP\Server::get(\OCP\Capabilities\ICapabilitiesManager::class)->getCapabilities();
+            $caps = \OCP\Server::get('\\OC\\CapabilitiesManager')->getCapabilities();
             $dp = $caps['flz_data_protection'] ?? null;
             $dpActive = is_array($dp) && ($dp['available'] ?? false) === true && ($dp['dpo_configured'] ?? false) === true;
         } catch (\Throwable $e) { $dpActive = false; }
