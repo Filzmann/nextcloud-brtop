@@ -31,7 +31,15 @@ class PageController extends Controller {
     public function index(): TemplateResponse {
         $uid = $this->session->getUser()?->getUID() ?? '';
         $canManageAdminAccess = $this->temporaryAdminAccess->canManage();
-        $showMissingAdminGrant = $this->temporaryAdminAccess->currentAdminNeedsGrant();
+        // Das Temp-Admin-Warn-Overlay darf nur gerendert werden, wenn die Privacy-App
+        // flz_data_protection mit bestätigter Datenschutzrolle verfügbar ist.
+        $dpActive = false;
+        try {
+            $caps = \OCP\Server::get(\OCP\Capabilities\ICapabilitiesManager::class)->getCapabilities();
+            $dp = $caps['flz_data_protection'] ?? null;
+            $dpActive = is_array($dp) && ($dp['available'] ?? false) === true && ($dp['dpo_configured'] ?? false) === true;
+        } catch (\Throwable $e) { $dpActive = false; }
+        $showMissingAdminGrant = $dpActive && $this->temporaryAdminAccess->currentAdminNeedsGrant();
         $hasBrTopAccess = $this->access->canUse($uid);
         $canManageSettings = $this->access->can($uid, BrPermissionService::SETTINGS_MANAGE);
         $canAssignBrDpo = $this->access->can($uid, BrPermissionService::BR_DPO_ASSIGN);
