@@ -68,8 +68,9 @@ class BrtopSettingsService {
         return $this->stringValue('default_location', 'BR-Büro / Videokonferenz');
     }
 
-    /** Legacy source used only by the one-time migration into LocalBase. */
-    public function legacyMemberGroupName(): string {
+    /** Former BRTop setting retained for group provisioning without a role snapshot. */
+    public function legacyMemberGroupName(): string
+    {
         return $this->stringValue('member_group_name', 'Betriebsrat');
     }
 
