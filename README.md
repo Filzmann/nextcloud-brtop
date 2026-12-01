@@ -101,6 +101,7 @@ Geplante Erweiterungen und offene Fachentscheidungen stehen in
 - [Architektur](docs/architecture.md)
 - [Lokalisierungsinventar](docs/l10n-inventory.md)
 - [Manuelle Abnahme](docs/manual-acceptance.md)
+- [Handbuch](docs/manual/HANDBUCH.md)
 - [Roadmap](ROADMAP.md)
 - [Changelog](CHANGELOG.md)
 - [Arbeitsregeln](AGENTS.md)
