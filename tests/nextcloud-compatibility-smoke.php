@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-use OCA\BrTop\Service\TemporaryAdminAccessService;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCA\BrTop\Repository\MeetingRepository;
 use OCA\BrTop\Service\FileExportService;
 use OCA\FlzPermissionMatrix\PublicApi\V1\BrRoleSnapshotService;

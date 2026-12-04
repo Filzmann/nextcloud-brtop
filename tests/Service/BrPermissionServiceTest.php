@@ -25,7 +25,7 @@ namespace OCA\BrTop\Tests {
     use OCA\BrTop\Service\BrDpoAssignmentService;
     use OCA\BrTop\Service\BrPermissionService;
     use OCA\BrTop\Service\BrRoleService;
-    use OCA\BrTop\Service\TemporaryAdminAccessChecker;
+    use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
     use OCA\BrTop\Service\BrRoleGateway;
     use OCA\FlzPermissionMatrix\PublicApi\V1\BrRoleSnapshot;
     use OCP\IConfig;

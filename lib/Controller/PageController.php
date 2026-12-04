@@ -6,8 +6,8 @@ namespace OCA\BrTop\Controller;
 
 use OCA\BrTop\AppInfo\Application;
 use OCA\BrTop\Service\BrAccessService;
-use OCA\BrTop\Service\TemporaryAdminAccessService;
 use OCA\BrTop\Service\BrPermissionService;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -21,7 +21,7 @@ class PageController extends Controller {
         IRequest $request,
         private IUserSession $session,
         private BrAccessService $access,
-        private TemporaryAdminAccessService $temporaryAdminAccess,
+        private TemporaryAdminAccessManager $temporaryAdminAccess,
     ) {
         parent::__construct(Application::APP_ID, $request);
     }
@@ -30,7 +30,7 @@ class PageController extends Controller {
     #[NoAdminRequired]
     public function index(): TemplateResponse {
         $uid = $this->session->getUser()?->getUID() ?? '';
-        $canManageAdminAccess = $this->temporaryAdminAccess->canManage();
+        $canManageAdminAccess = $this->temporaryAdminAccess->canManageGrants();
         // Das Temp-Admin-Warn-Overlay darf nur gerendert werden, wenn die Privacy-App
         // flz_data_protection mit bestätigter Datenschutzrolle verfügbar ist.
         $dpActive = false;

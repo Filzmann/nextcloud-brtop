@@ -13,7 +13,7 @@ namespace OCA\BrTop\Privacy {
         public function forSubject(string $uid, int $limit): array { return array_slice($this->records, 0, $limit); }
     }
 }
-namespace OCA\BrTop\Repository { class TemporaryAdminAccessRepository { public array $items=[]; public function historyForUid(string $uid,int $limit):array{return array_slice(array_values(array_filter($this->items,static fn(array $item):bool=>in_array($uid,[$item['targetUid'],$item['grantedBy'],$item['revokedBy']],true))),0,$limit);} } }
+namespace OCA\BrTop\Repository { class TemporaryAdminAccessRepository implements \OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface { public array $items=[]; public function historyForUid(string $uid,int $limit):array{return array_slice(array_values(array_filter($this->items,static fn(array $item):bool=>in_array($uid,[$item['targetUid'],$item['grantedBy'],$item['revokedBy']],true))),0,$limit);} public function replaceActive(string $targetUid,string $grantedBy,\DateTimeImmutable $startsAt,\DateTimeImmutable $endsAt):array{return [];} public function revokeActive(string $targetUid,string $revokedBy,\DateTimeImmutable $revokedAt):bool{return false;} public function activeFor(string $targetUid,\DateTimeImmutable $at):?array{return null;} public function history():array{return $this->items;} } }
 namespace OCA\BrTop\Service { class BrDpoAssignmentService { public array $assigned=[]; public function isAssignedToSubject(string $uid):bool{return in_array($uid,$this->assigned,true);} } }
 
 namespace {

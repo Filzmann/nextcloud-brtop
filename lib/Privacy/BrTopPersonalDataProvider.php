@@ -10,8 +10,8 @@ use OCA\FlzDataProtection\PublicApi\V1\PersonalDataPage;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataProvider;
 use OCA\FlzDataProtection\PublicApi\V1\PersonalDataRequest;
 use OCA\FlzDataProtection\PublicApi\V1\ProviderDescriptor;
-use OCA\BrTop\Repository\TemporaryAdminAccessRepository;
 use OCA\BrTop\Service\BrDpoAssignmentService;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 
 final class BrTopPersonalDataProvider implements PersonalDataProvider {
     private const CONTENT_RESTRICTIONS = [
@@ -22,7 +22,7 @@ final class BrTopPersonalDataProvider implements PersonalDataProvider {
 
     public function __construct(
         private BrTopPrivacyRepository $repository,
-        private TemporaryAdminAccessRepository $adminAccess,
+        private TemporaryAdminAccessRepositoryInterface $adminAccess,
         private BrDpoAssignmentService $dpoAssignments,
     ) {
     }
