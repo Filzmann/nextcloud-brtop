@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitBrTopFlzShared972423990d326532
+class ComposerStaticInitBrTopFlzShared038a2f2d3ecf516f
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -22,6 +22,15 @@ class ComposerStaticInitBrTopFlzShared972423990d326532
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\DbTemporaryAdminAccessRepository' => __DIR__ . '/../..' . '/src/AdminAccess/DbTemporaryAdminAccessRepository.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\GroupTemporaryAdminAccessManagerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/GroupTemporaryAdminAccessManagerPolicy.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessChecker' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessChecker.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessController' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessController.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessDeniedException' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessDeniedException.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManager' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManager.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManagerPolicy' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessManagerPolicy.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => __DIR__ . '/../..' . '/src/AdminAccess/TemporaryAdminAccessService.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => __DIR__ . '/../..' . '/src/Controller/ApiResponder.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
@@ -32,9 +41,9 @@ class ComposerStaticInitBrTopFlzShared972423990d326532
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitBrTopFlzShared972423990d326532::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitBrTopFlzShared972423990d326532::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitBrTopFlzShared972423990d326532::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitBrTopFlzShared038a2f2d3ecf516f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitBrTopFlzShared038a2f2d3ecf516f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitBrTopFlzShared038a2f2d3ecf516f::$classMap;
 
         }, null, ClassLoader::class);
     }

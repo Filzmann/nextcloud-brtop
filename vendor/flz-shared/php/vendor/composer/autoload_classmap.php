@@ -7,6 +7,15 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\DbTemporaryAdminAccessRepository' => $baseDir . '/src/AdminAccess/DbTemporaryAdminAccessRepository.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\GroupTemporaryAdminAccessManagerPolicy' => $baseDir . '/src/AdminAccess/GroupTemporaryAdminAccessManagerPolicy.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessChecker' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessChecker.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessController' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessController.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessDeniedException' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessDeniedException.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManager' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessManager.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessManagerPolicy' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessManagerPolicy.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessRepositoryInterface' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessRepositoryInterface.php',
+    'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\AdminAccess\\TemporaryAdminAccessService' => $baseDir . '/src/AdminAccess/TemporaryAdminAccessService.php',
     'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => $baseDir . '/src/Controller/ApiResponder.php',
     'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => $baseDir . '/src/Model/ModelApiTrait.php',
     'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => $baseDir . '/src/Service/AppLogger.php',
