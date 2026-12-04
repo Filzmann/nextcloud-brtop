@@ -6,6 +6,7 @@ script('brtop', 'modules/api');
 script('orgsuite', 'suite-navigation');
 script('brtop', 'shared/overlay');
 script('brtop', 'admin-access');
+script('brtop', 'shared/tabs');
 script('brtop', 'settings-tabs');
 if ($_['canAssignBrDpo'] ?? false) {
     script('brtop', 'br-dpo-settings');

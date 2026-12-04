@@ -7,9 +7,12 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bundleRoot = resolve(appRoot, 'js/shared');
 const requiredAssets = [
     'api-client.js',
+    'l10n.js',
     'model.js',
     'overlay.js',
+    'pdfjs-loader.js',
     'repository.js',
+    'tabs.js',
     'ui.js',
     'LICENSE',
     'flz-shared.lock.json',
@@ -28,7 +31,7 @@ if (lock.schema !== 1
     || lock.app_namespace !== 'BrTop'
     || lock.browser_global !== 'window.OCA.BrTop.Shared'
     || lock.packages?.browser?.name !== '@filzmann/shared-browser'
-    || lock.packages?.browser?.version !== '0.1.0'
+    || lock.packages?.browser?.version !== '0.4.0'
     || !/^[a-f0-9]{64}$/.test(lock.packages?.browser?.sha256 || '')
     || Object.keys(lock.packages || {}).join(',') !== 'browser') {
     throw new Error('Der Browser-Lock beschreibt nicht ausschließlich das isolierte brtop-Bundle.');
@@ -42,7 +45,7 @@ if (!license.includes('SPDX-License-Identifier: AGPL-3.0-or-later')
 
 const indexTemplate = readFileSync(resolve(appRoot, 'templates/index.php'), 'utf8');
 const adminTemplate = readFileSync(resolve(appRoot, 'templates/admin.php'), 'utf8');
-for (const asset of ['api-client', 'model', 'overlay', 'repository', 'ui']) {
+for (const asset of ['api-client', 'model', 'overlay', 'repository', 'tabs', 'ui']) {
     if (!indexTemplate.includes(`script('brtop', 'shared/${asset}')`)) {
         throw new Error(`Das Haupttemplate lädt shared/${asset} nicht app-lokal.`);
     }
@@ -57,6 +60,7 @@ const loadOrder = new Map([
     ['shared/overlay', 'admin-access'],
     ['shared/model', 'models/protocol-block'],
     ['shared/repository', 'repositories/meeting-repository'],
+    ['shared/tabs', 'settings-tabs'],
 ]);
 for (const [sharedAsset, consumerAsset] of loadOrder) {
     const sharedPosition = indexTemplate.indexOf(sharedAsset);
@@ -132,6 +136,7 @@ for (const relative of [
     'js/shared/model.js',
     'js/shared/overlay.js',
     'js/shared/repository.js',
+    'js/shared/tabs.js',
     'js/shared/ui.js',
     'js/modules/api.js',
     'js/modules/ui.js',
@@ -153,7 +158,8 @@ if (!shared?.api?.ApiClient
     || !shared?.repositories?.Repository
     || !shared?.ui?.Notice
     || !shared?.ui?.Overlay
-    || !shared?.ui?.AdminAccessOverlay) {
+    || !shared?.ui?.AdminAccessOverlay
+    || typeof shared?.ui?.Tabs !== 'function') {
     throw new Error('Das app-lokale Browser-Bundle stellt seine Primitives nicht vollständig isoliert bereit.');
 }
 if ('LocalBase' in window) {
@@ -214,6 +220,77 @@ if (noticeElement.textContent !== 'Bereit'
     || noticeElement.hidden
     || noticeElement.className !== 'brtop-notice brtop-notice-success') {
     throw new Error('Die gebündelte Notice bewahrt ihren sichtbaren Erfolgszustand nicht.');
+}
+
+// B-Tabs-Wiring: settings-tabs.js nutzt shared.ui.Tabs mit tabSelector
+// '[data-brtop-tab]'; Klick, ArrowLeft/Right/Home/End, aria-selected, roving
+// tabindex und Panel-Umschaltung ueber aria-controls bleiben identisch.
+{
+    const makeTab = (id, panelId, selected) => {
+        const attributes = {
+            id,
+            role: 'tab',
+            'aria-controls': panelId,
+            'aria-selected': selected ? 'true' : 'false',
+            tabindex: selected ? '0' : '-1',
+        };
+        const listeners = {};
+        return {
+            dataset: {},
+            focused: false,
+            getAttribute: name => (name in attributes ? attributes[name] : null),
+            setAttribute: (name, value) => { attributes[name] = String(value); },
+            addEventListener: (type, handler) => { (listeners[type] ||= []).push(handler); },
+            dispatch: (type, event = {}) => (listeners[type] || []).forEach(handler => handler(event)),
+            focus() { this.focused = true; },
+        };
+    };
+    const sessionsTab = makeTab('brtop-sessions-tab', 'brtop-sessions-panel', true);
+    const settingsTab = makeTab('brtop-settings-tab', 'brtop-settings-panel', false);
+    const panels = {
+        'brtop-sessions-panel': { hidden: false },
+        'brtop-settings-panel': { hidden: true },
+    };
+    const tabsContext = vm.createContext({
+        document: {
+            querySelectorAll: selector => (selector === '[role="tablist"] [data-brtop-tab]' ? [sessionsTab, settingsTab] : []),
+            getElementById: id => panels[id] || null,
+        },
+        window: {},
+    });
+    tabsContext.window.window = tabsContext.window;
+    for (const relative of ['js/shared/tabs.js', 'js/settings-tabs.js']) {
+        const filename = resolve(appRoot, relative);
+        vm.runInContext(readFileSync(filename, 'utf8'), tabsContext, { filename });
+    }
+    const assertTabState = (selectedTab, focusedTab, message) => {
+        for (const [tab, panelId, shouldBeSelected] of [
+            [sessionsTab, 'brtop-sessions-panel', selectedTab === sessionsTab],
+            [settingsTab, 'brtop-settings-panel', selectedTab === settingsTab],
+        ]) {
+            if (tab.getAttribute('aria-selected') !== (shouldBeSelected ? 'true' : 'false')
+                || tab.getAttribute('tabindex') !== (shouldBeSelected ? '0' : '-1')
+                || panels[panelId].hidden === shouldBeSelected) {
+                throw new Error(message);
+            }
+        }
+        if (focusedTab && !focusedTab.focused) {
+            throw new Error(message);
+        }
+    };
+    assertTabState(sessionsTab, null, 'Initialzustand der B-Tabs wurde nicht beibehalten.');
+    settingsTab.dispatch('click');
+    assertTabState(settingsTab, null, 'Klick auf einen B-Tab schaltet aria-selected/tabindex/Panel nicht um.');
+    settingsTab.dispatch('keydown', { key: 'ArrowLeft', preventDefault() {} });
+    assertTabState(sessionsTab, sessionsTab, 'ArrowLeft aktiviert und fokussiert den vorherigen B-Tab nicht.');
+    sessionsTab.dispatch('keydown', { key: 'ArrowRight', preventDefault() {} });
+    assertTabState(settingsTab, settingsTab, 'ArrowRight aktiviert und fokussiert den naechsten B-Tab nicht.');
+    settingsTab.dispatch('keydown', { key: 'Home', preventDefault() {} });
+    assertTabState(sessionsTab, sessionsTab, 'Home aktiviert und fokussiert den ersten B-Tab nicht.');
+    sessionsTab.dispatch('keydown', { key: 'End', preventDefault() {} });
+    assertTabState(settingsTab, settingsTab, 'End aktiviert und fokussiert den letzten B-Tab nicht.');
+    sessionsTab.dispatch('keydown', { key: 'ArrowLeft', preventDefault() {} });
+    assertTabState(settingsTab, settingsTab, 'ArrowLeft am ersten B-Tab wrappt nicht auf den letzten.');
 }
 
 console.log('BRTop isolated Category-A browser consumer smoke passed.');
