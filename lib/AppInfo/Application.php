@@ -29,6 +29,7 @@ use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
 
 class Application extends App implements IBootstrap {
     public const APP_ID = 'brtop';
@@ -47,7 +48,7 @@ class Application extends App implements IBootstrap {
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle bleibt app-lokal konfiguriert, die Manager-Policy ist die app-eigene
         // BR-Rollen-Policy (Vorsitz bzw. zugewiesene BR-Datenschutzberechtigung).
-        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'brt_admin_access'));
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'brt_admin_access', $c->get(ILockingProvider::class)));
         $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
         $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, BrAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
