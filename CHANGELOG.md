@@ -47,6 +47,8 @@
   den öffentlichen Datenschutz-V1-Vertrag veröffentlicht.
 - Dokumentations- und Steuerungsstruktur vereinheitlicht.
 
+- info.xml: Marketing-Positionierung (DSGVO/Self-Hosted/AGPL, Filzmann-Brand) in name/summary/description; website/bugs-URL ergänzt; l10n-Kataloge synchronisiert.
+
 ## 0.1.34
 
 - Bestehender BRTop-Entwicklungsstand bei Einführung dieses Changelogs.

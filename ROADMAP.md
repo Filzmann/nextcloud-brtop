@@ -67,3 +67,26 @@ Nextcloud-Locale. Für Einladungen, E-Mails und Dokumente wird app-lokal eine
 reproduzierbare persönliche oder organisationsweite Dokumentsprache
 entschieden und mit der Vorlagenversion gespeichert; technische TOP-Arten,
 Status, Rechtsgrundlagen, IDs und Freitexte bleiben unverändert.
+
+## Marktanalyse 2026-12-06 (Quelle: Parent docs/market-analysis/, siehe roadmap-empfehlungen.md, produkte/brtop.md, review-2026-12-06.md)
+
+### MKT-BRTOP-01 – Harte App-Abhängigkeiten in optionale fail-closed Integrationen umbauen
+
+- Aufgabe: Die harten App-Abhängigkeiten (`calendar`, `flz_permission_matrix`, `orgsuite` in `appinfo/info.xml`) in optionale fail-closed Integrationen umbauen, damit die App store-fähig wird; Store-Einzelprodukt bleibt ausgeschlossen — nur Suite-Bestandteil.
+- Begründung: `docs/market-analysis/produkte/brtop.md` nennt die harten Deps als Store-Blockade (ADR 0005: „der Store kennt keine App-App-Abhängigkeiten") und empfiehlt „priorisiert weiterentwickeln — aber nicht als store-fähiges Einzelprodukt, sondern als Suite-Bestandteil"; `docs/market-analysis/roadmap-empfehlungen.md` §1: „zurückstellen: brtop als Store-Produkt".
+- Status: offen
+- Gate: Freigabe Simon
+
+### MKT-BRTOP-02 – 6 Verarbeitungen mit PRIVACY-DECISION-REQUIRED fachlich klären
+
+- Aufgabe: Die 6 Verarbeitungen mit `PRIVACY-DECISION-REQUIRED` (Rechtsgrundlagen etc. in `resources/privacy-processing.json`) fachlich klären.
+- Begründung: `docs/market-analysis/roadmap-empfehlungen.md` §6 listet „brtop 6 Verarbeitungen" als `PRIVACY-DECISION-REQUIRED`-Gate vor Vermarktung (`[FACT Inventare]`).
+- Status: offen
+- Gate: Freigabe Simon
+
+### MKT-BRTOP-03 – Haftung für erzeugte Beschlussdokumente klären
+
+- Aufgabe: Haftung für erzeugte Beschlussdokumente klären (README: „nicht produktiv und nicht rechtssicher") vor öffentlicher Vermarktung.
+- Begründung: `docs/market-analysis/roadmap-empfehlungen.md` §6 fordert Haftungsausschluss/Rechtsprüfung für brtop-Beschlussdokumente vor öffentlicher Vermarktung („nicht rechtssicher" laut eigener Doku, `[FACT README]`).
+- Status: offen
+- Gate: Freigabe Simon
