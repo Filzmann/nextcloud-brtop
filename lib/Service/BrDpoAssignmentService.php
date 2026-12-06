@@ -111,7 +111,7 @@ final class BrDpoAssignmentService {
         return $uid !== '' && $this->groups->isInGroup($uid, $this->dpoGroupId());
     }
 
-    private function dpoGroupId(): string {
+    public function dpoGroupId(): string {
         $gid = trim($this->config->getAppValue(Application::APP_ID, self::GROUP_KEY, self::DEFAULT_GROUP));
         return $gid !== '' ? $gid : self::DEFAULT_GROUP;
     }

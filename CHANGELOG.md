@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- PermissionProvider jetzt vollständig (`complete: true`): Die BR-Datenschutzberechtigung ist gruppenbasiert — neue Regel `brtop.br_dpo` mit Bedingung `(Gruppe BR-Mitglieder UND Gruppe <dpo-group>)` (UND-Zellen in der Permission-Matrix). `BrTopPermissionSourceInterface::dpoGroupId()` reicht die app-lokale Zuweisungsgruppe (AppConfig `br_dpo_group`, Default `br_dpo`) an den Provider durch (`BrDpoAssignmentService::dpoGroupId()` public). Der Matrix-Scan meldet brtop damit als `SUPPORTED` statt `Unklar`.
+
 - Browser-Bundle auf `flz_shared` 0.4.0 aktualisiert (Dateiliste inkl. `tabs.js`, Lock-Version 0.4.0); die B-Tabs in `js/settings-tabs.js` laufen nun über `shared.ui.Tabs` mit `tabSelector: '[data-brtop-tab]'`, das Template lädt `shared/tabs` vor dem Konsumenten. Sichtbares Tab-Verhalten (Klick, Tastatur, aria-selected, roving tabindex, Panel hidden) bleibt identisch; Vertragstests auf Bundle 0.4.0/Dateiliste/`tabs.js` angepasst.
 - JavaScript-L10N-Collector erkennt app-eigene Übersetzungsschlüssel wieder; eine synthetische Positiv-/Fremd-App-Probe sichert das bestehende Gate ab.
 - Dokumentvorlageneditor übersetzt Labels, Versionsstatus und ODT-Vorschau genau einmal; der UI-Smoke prüft den englischen Katalog und verweigerte Vorschau ohne Datei.
