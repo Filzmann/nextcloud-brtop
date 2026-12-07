@@ -81,7 +81,7 @@ Status, Rechtsgrundlagen, IDs und Freitexte bleiben unverändert.
 
 - Aufgabe: Die 6 Verarbeitungen mit `PRIVACY-DECISION-REQUIRED` (Rechtsgrundlagen etc. in `resources/privacy-processing.json`) fachlich klären.
 - Begründung: `docs/market-analysis/roadmap-empfehlungen.md` §6 listet „brtop 6 Verarbeitungen" als `PRIVACY-DECISION-REQUIRED`-Gate vor Vermarktung (`[FACT Inventare]`).
-- Status: offen
+- Status: Rechtsgrundlagen aller 6 Verarbeitungen entschieden 2026-12-06 (Entscheidung Simon: Art. 6 Abs. 1 lit. c DSGVO — BetrVG, mit Erforderlichkeitsbegrenzung je Verarbeitung) und in `resources/privacy-processing.json` eingetragen; `php tests/run.php` grün. Verbleibend offen (weiterhin sichtbar als PDR): Retention/Backup/Restore, Empfängerkategorien, Einschränkungs-/Lösch-Workflows. Haftung siehe MKT-BRTOP-03.
 - Gate: Freigabe Simon
 
 ### MKT-BRTOP-03 – Haftung für erzeugte Beschlussdokumente klären
