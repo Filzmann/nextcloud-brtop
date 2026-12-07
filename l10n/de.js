@@ -378,6 +378,7 @@ OC.L10N.register(
   "Sitzung nicht gefunden.": "Sitzung nicht gefunden.",
   "Sitzung: ": "Sitzung: ",
   "Sitzungen konnten nicht geladen werden.": "Sitzungen konnten nicht geladen werden.",
+  "Sitzungen": "Sitzungen",
   "Sitzungen lesen": "Sitzungen lesen",
   "Sitzungen und zugehörige Inhalte lesen": "Sitzungen und zugehörige Inhalte lesen",
   "Sitzungen, TOPs und Protokollinhalte bearbeiten": "Sitzungen, TOPs und Protokollinhalte bearbeiten",

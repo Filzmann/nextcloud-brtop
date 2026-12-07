@@ -378,6 +378,7 @@ OC.L10N.register(
     "Sitzung nicht gefunden." : "Meeting not found.",
     "Sitzung: " : "Meeting: ",
     "Sitzungen konnten nicht geladen werden." : "Meetings could not be loaded.",
+    "Sitzungen" : "Meetings",
     "Sitzungen lesen" : "Read meetings",
     "Sitzungen und zugehörige Inhalte lesen" : "Read meetings and associated content",
     "Sitzungen, TOPs und Protokollinhalte bearbeiten" : "Edit meetings, agenda items and minutes content",

@@ -3,7 +3,6 @@ use OCA\BrTop\View\UiComponents;
 
 script('brtop', 'shared/api-client');
 script('brtop', 'modules/api');
-script('orgsuite', 'suite-navigation');
 script('brtop', 'shared/overlay');
 script('brtop', 'admin-access');
 script('brtop', 'shared/tabs');
@@ -35,7 +34,6 @@ if ($_['hasBrTopAccess'] ?? false) {
     script('brtop', 'main');
 }
 style('brtop', 'style');
-style('orgsuite', 'suite-navigation');
 ?>
 
 <div id="brtop-app">

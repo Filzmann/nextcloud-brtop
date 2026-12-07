@@ -74,7 +74,7 @@ Status, Rechtsgrundlagen, IDs und Freitexte bleiben unverändert.
 
 - Aufgabe: Die harten App-Abhängigkeiten (`calendar`, `flz_permission_matrix`, `orgsuite` in `appinfo/info.xml`) in optionale fail-closed Integrationen umbauen, damit die App store-fähig wird; Store-Einzelprodukt bleibt ausgeschlossen — nur Suite-Bestandteil.
 - Begründung: `docs/market-analysis/produkte/brtop.md` nennt die harten Deps als Store-Blockade (ADR 0005: „der Store kennt keine App-App-Abhängigkeiten") und empfiehlt „priorisiert weiterentwickeln — aber nicht als store-fähiges Einzelprodukt, sondern als Suite-Bestandteil"; `docs/market-analysis/roadmap-empfehlungen.md` §1: „zurückstellen: brtop als Store-Produkt".
-- Status: offen
+- Status: umgesetzt 2026-12-08 (Version 0.1.36): info.xml deklariert nur noch `php` + `nextcloud` als Dependencies; Template lädt keine `orgsuite`-Assets mehr (Host-Div `orgsuite-host` bleibt für die Suite-Navigation); eigener `StandaloneNavigationListener` (Label „Sitzungen"); `BrCalendarAbsenceService` fail-closed via `IManager::isEnabled()`; BR-Rollen-/Sprechstundenbericht-Gateways waren bereits fail-closed. Tests grün (inkl. invertiertem SuiteNavigationSmokeTest und Negativfall isEnabled=false).
 - Gate: Freigabe Simon
 
 ### MKT-BRTOP-02 – 6 Verarbeitungen mit PRIVACY-DECISION-REQUIRED fachlich klären

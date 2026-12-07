@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Version 0.1.36: Harte App-Abhängigkeiten entfernt (MKT-BRTOP-01) — `appinfo/info.xml` deklariert nur noch `php` (min 8.3) und `nextcloud` (33–35); das Template lädt keine `orgsuite`-Assets mehr, das Host-Div `orgsuite-host` bleibt für die Suite-Navigation erhalten. Eigener `StandaloneNavigationListener` registriert den Standalone-Einstieg „Sitzungen". `BrCalendarAbsenceService::suggestedMemberUids()` ist fail-closed: ohne aktivierte calendar-App (`IManager::isEnabled() === false`) wird `[]` geliefert, ohne Lookup. BR-Rollen- und Sprechstundenbericht-Gateways waren bereits fail-closed (IAppManager + class_exists + try/catch). SuiteNavigationSmokeTest invertiert: keine `<app>`-Deps, keine `orgsuite`-Assets im Template, Host-Div und Standalone-Listener präsent.
+
 - PermissionProvider jetzt vollständig (`complete: true`): Die BR-Datenschutzberechtigung ist gruppenbasiert — neue Regel `brtop.br_dpo` mit Bedingung `(Gruppe BR-Mitglieder UND Gruppe <dpo-group>)` (UND-Zellen in der Permission-Matrix). `BrTopPermissionSourceInterface::dpoGroupId()` reicht die app-lokale Zuweisungsgruppe (AppConfig `br_dpo_group`, Default `br_dpo`) an den Provider durch (`BrDpoAssignmentService::dpoGroupId()` public). Der Matrix-Scan meldet brtop damit als `SUPPORTED` statt `Unklar`.
 
 - Browser-Bundle auf `flz_shared` 0.4.0 aktualisiert (Dateiliste inkl. `tabs.js`, Lock-Version 0.4.0); die B-Tabs in `js/settings-tabs.js` laufen nun über `shared.ui.Tabs` mit `tabSelector: '[data-brtop-tab]'`, das Template lädt `shared/tabs` vor dem Konsumenten. Sichtbares Tab-Verhalten (Klick, Tastatur, aria-selected, roving tabindex, Panel hidden) bleibt identisch; Vertragstests auf Bundle 0.4.0/Dateiliste/`tabs.js` angepasst.

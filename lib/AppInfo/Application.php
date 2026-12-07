@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\AppInfo;
 
+use OCA\BrTop\Listener\StandaloneNavigationListener;
 use OCA\BrTop\Middleware\BrAccessMiddleware;
 use OCA\BrTop\Privacy\BrTopPrivacyProviderListener;
 use OCA\BrTop\Privacy\BrTopProcessingMetadataProviderListener;
@@ -30,6 +31,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 class Application extends App implements IBootstrap {
     public const APP_ID = 'brtop';
@@ -41,6 +43,7 @@ class Application extends App implements IBootstrap {
 
     public function register(IRegistrationContext $context): void {
         $context->registerMiddleware(BrAccessMiddleware::class);
+        $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, BrTopPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, BrTopProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, BrTopPermissionProviderListener::class);

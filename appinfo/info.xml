@@ -9,7 +9,7 @@
 Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
 
 Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</description>
-    <version>0.1.35</version>
+    <version>0.1.36</version>
     <licence>agpl</licence>
     <author>Simon / ChatGPT-Prototyp</author>
     <namespace>BrTop</namespace>
@@ -17,10 +17,8 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
     <website>https://github.com/Filzmann/flz-full-suite</website>
     <bugs>https://github.com/Filzmann/nextcloud-brtop/issues</bugs>
     <dependencies>
+        <php min-version="8.3"/>
         <nextcloud min-version="33" max-version="35"/>
-        <app>calendar</app>
-        <app>flz_permission_matrix</app>
-        <app>orgsuite</app>
     </dependencies>
     <settings>
         <admin>OCA\BrTop\Settings\Admin</admin>
