@@ -6,6 +6,13 @@ Nextcloud-App-Prototyp für BR-TOPs, Ladungen, Protokollvorlagen und Beschlussdo
 
 Development-Prototyp. Nicht produktiv und nicht rechtssicher.
 
+**Haftungshinweis (Beschluss des Maintainers, 2026-12-08):** Die erzeugten Dokumente
+(Ladungen, Protokollvorlagen, Beschlussdokumente) sind Arbeits- und Hilfsdokumente
+und **nicht rechtsverbindlich**; sie ersetzen keine formgerechten, unterzeichneten
+Originaldokumente. Für die Rechtsverbindlichkeit ist die jeweils zuständige
+Originaldokumentation maßgeblich. Ausgeschlossen ist jegliche Haftung für die
+Rechtswirksamkeit oder Vollständigkeit der erzeugten Dokumente.
+
 Noch nicht enthalten:
 
 - automatische Ersatzmitgliedberechnung,

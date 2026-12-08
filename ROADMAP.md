@@ -97,5 +97,5 @@ Status, Rechtsgrundlagen, IDs und Freitexte bleiben unverändert.
 
 - Aufgabe: Haftung für erzeugte Beschlussdokumente klären (README: „nicht produktiv und nicht rechtssicher") vor öffentlicher Vermarktung.
 - Begründung: `docs/market-analysis/roadmap-empfehlungen.md` §6 fordert Haftungsausschluss/Rechtsprüfung für brtop-Beschlussdokumente vor öffentlicher Vermarktung („nicht rechtssicher" laut eigener Doku, `[FACT README]`).
-- Status: offen
+- Status: entschieden 2026-12-08 (Simon): Haftungsausschluss für erzeugte Beschlussdokumente in `README.md` (Abschnitt Status) und `docs/manual/HANDBUCH.md` (Einleitung) verankert — Dokumente sind nicht rechtsverbindlich, ersetzen keine formgerechten Originaldokumente, Haftung für Rechtswirksamkeit/Vollständigkeit ausgeschlossen.
 - Gate: Freigabe Simon
