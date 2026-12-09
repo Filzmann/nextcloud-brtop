@@ -25,10 +25,13 @@ Retention-Policies und zweckgebundene Sperren.
 
 ## App-lokales Browserbundle
 
-Die zustandslosen Browserbausteine `ApiClient`, `Model`, `Repository` und
-`Notice` aus `flz_shared` 0.1.0 liegen reproduzierbar unter `js/shared` und
-werden ausschließlich im app-eigenen Namespace `window.OCA.BrTop.Shared`
-bereitgestellt. Die Paketversion und der Quellhash stehen in
+Die zustandslosen Browserbausteine `ApiClient`, `Model`, `Repository`,
+`Notice` und `Tabs` (`shared.ui.Tabs`, ARIA-Tablist mit Klick und
+ArrowLeft/Right/Home/End) aus `flz_shared` 0.4.0 liegen reproduzierbar unter
+`js/shared` und werden ausschließlich im app-eigenen Namespace
+`window.OCA.BrTop.Shared` bereitgestellt. Die B-Tabs (`js/settings-tabs.js`)
+nutzen `shared.ui.Tabs` mit `tabSelector: '[data-brtop-tab]'`; das Template
+lädt `shared/tabs` an derselben Position vor dem Konsumenten. Die Paketversion und der Quellhash stehen in
 `js/shared/flz-shared.lock.json`. Zur Laufzeit lädt BRTop weder Dateien aus
 einem benachbarten Repository noch LocalBase-Browserassets; bestehende
 Kategorie-B-Verträge bleiben getrennt.

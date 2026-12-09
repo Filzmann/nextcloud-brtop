@@ -4,20 +4,24 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\AppInfo;
 
+use OCA\BrTop\Listener\StandaloneNavigationListener;
 use OCA\BrTop\Middleware\BrAccessMiddleware;
 use OCA\BrTop\Privacy\BrTopPrivacyProviderListener;
 use OCA\BrTop\Privacy\BrTopProcessingMetadataProviderListener;
 use OCA\BrTop\Permission\BrTopPermissionProviderListener;
 use OCA\BrTop\Permission\BrTopPermissionSourceInterface;
 use OCA\BrTop\Permission\NextcloudBrTopPermissionSource;
-use OCA\BrTop\Repository\TemporaryAdminAccessRepository;
-use OCA\BrTop\Repository\TemporaryAdminAccessRepositoryInterface;
 use OCA\BrTop\Repository\DocumentTemplateRepository;
 use OCA\BrTop\Repository\DocumentTemplateRepositoryInterface;
-use OCA\BrTop\Service\TemporaryAdminAccessChecker;
-use OCA\BrTop\Service\TemporaryAdminAccessService;
+use OCA\BrTop\Service\BrAdminAccessManagerPolicy;
 use OCA\BrTop\Service\DocumentTemplateProvider;
 use OCA\BrTop\Service\DocumentTemplateService;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\DbTemporaryAdminAccessRepository;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
@@ -25,6 +29,9 @@ use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootstrap;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Bootstrap\IBootContext;
+use OCP\IDBConnection;
+use OCP\Lock\ILockingProvider;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 
 class Application extends App implements IBootstrap {
     public const APP_ID = 'brtop';
@@ -36,12 +43,19 @@ class Application extends App implements IBootstrap {
 
     public function register(IRegistrationContext $context): void {
         $context->registerMiddleware(BrAccessMiddleware::class);
+        $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, BrTopPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, BrTopProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, BrTopPermissionProviderListener::class);
         $context->registerServiceAlias(BrTopPermissionSourceInterface::class, NextcloudBrTopPermissionSource::class);
+        // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
+        // Tabelle bleibt app-lokal konfiguriert, die Manager-Policy ist die app-eigene
+        // BR-Rollen-Policy (Vorsitz bzw. zugewiesene BR-Datenschutzberechtigung).
+        $context->registerService(DbTemporaryAdminAccessRepository::class, static fn($c): DbTemporaryAdminAccessRepository => new DbTemporaryAdminAccessRepository($c->get(IDBConnection::class), 'brt_admin_access', $c->get(ILockingProvider::class)));
+        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, DbTemporaryAdminAccessRepository::class);
+        $context->registerServiceAlias(TemporaryAdminAccessManagerPolicy::class, BrAdminAccessManagerPolicy::class);
         $context->registerServiceAlias(TemporaryAdminAccessChecker::class, TemporaryAdminAccessService::class);
-        $context->registerServiceAlias(TemporaryAdminAccessRepositoryInterface::class, TemporaryAdminAccessRepository::class);
+        $context->registerServiceAlias(TemporaryAdminAccessManager::class, TemporaryAdminAccessService::class);
         $context->registerServiceAlias(DocumentTemplateRepositoryInterface::class, DocumentTemplateRepository::class);
         $context->registerServiceAlias(DocumentTemplateProvider::class, DocumentTemplateService::class);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\BrTop\Service;
 
 use OCA\BrTop\Exception\AccessDeniedException;
+use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessChecker;
 
 class BrPermissionService {
     public const SESSION_READ = 'brtop.session.read';

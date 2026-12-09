@@ -2,6 +2,11 @@
 
 Prototyp zur Erstellung von Ladungen, Protokollvorlagen und Beschlussdokumenten für Betriebsratsarbeit.
 
+**Haftungshinweis:** Die erzeugten Dokumente sind Arbeits- und Hilfsdokumente und
+nicht rechtsverbindlich; sie ersetzen keine formgerechten, unterzeichneten
+Originaldokumente. Ausgeschlossen ist jegliche Haftung für Rechtswirksamkeit oder
+Vollständigkeit der erzeugten Dokumente (Maintainer-Entscheidung 2026-12-08).
+
 ## Für Anwenderinnen und Anwender
 
 Sie öffnen die App über das App-Menü oben in Nextcloud. Verwaltet Sitzungen, TOPs, versiegelte Legislatur- und Ladungssnapshots, Protokollvorlagen und Beschlussdokumente.

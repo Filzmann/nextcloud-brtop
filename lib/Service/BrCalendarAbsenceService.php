@@ -18,6 +18,9 @@ class BrCalendarAbsenceService {
         if ($principal === '' || $calendarUri === '') {
             return [];
         }
+        if (!$this->calendarManager->isEnabled()) {
+            return [];
+        }
 
         $knownUids = [];
         foreach (($legislature['lists'] ?? []) as $list) {

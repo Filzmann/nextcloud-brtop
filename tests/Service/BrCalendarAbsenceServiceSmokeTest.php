@@ -7,7 +7,7 @@ namespace OCP\Calendar {
         interface ICalendar { public function getUri(): string; public function search(string $pattern, array $searchProperties = [], array $options = [], ?int $limit = null, ?int $offset = null): array; }
     }
     if (!interface_exists(IManager::class)) {
-        interface IManager { public function getCalendarsForPrincipal(string $principalUri, array $calendarUris = []): array; }
+        interface IManager { public function isEnabled(): bool; public function getCalendarsForPrincipal(string $principalUri, array $calendarUris = []): array; }
     }
 }
 
@@ -33,6 +33,7 @@ namespace OCA\BrTop\Tests {
     };
     $manager = new class($calendar) implements IManager {
         public function __construct(private ICalendar $calendar) {}
+        public function isEnabled(): bool { return true; }
         public function getCalendarsForPrincipal(string $principalUri, array $calendarUris = []): array {
             assertSameValue('principals/users/admin', $principalUri, 'Calendar lookup must stay scoped to the configured principal.');
             assertSameValue(['br-abwesenheiten'], $calendarUris, 'Calendar lookup must stay scoped to the configured URI.');
@@ -57,6 +58,19 @@ namespace OCA\BrTop\Tests {
         ['br-member-1', 'br-member-2', 'br-replacement-1'],
         $service->suggestedMemberUids('2026-07-21', $legislature),
         'Only explicit, known roster UIDs should become calendar suggestions.'
+    );
+
+    $disabledManager = new class implements IManager {
+        public function isEnabled(): bool { return false; }
+        public function getCalendarsForPrincipal(string $principalUri, array $calendarUris = []): array {
+            throw new \RuntimeException('Bei deaktiviertem Kalender-App darf kein Lookup stattfinden (fail-closed).');
+        }
+    };
+    $disabledService = new BrCalendarAbsenceService($disabledManager);
+    assertSameValue(
+        [],
+        $disabledService->suggestedMemberUids('2026-07-21', $legislature),
+        'Ohne calendar-App (isEnabled=false) muss fail-closed [] geliefert werden.'
     );
 
     echo 'BrCalendarAbsenceService smoke tests passed' . PHP_EOL;
