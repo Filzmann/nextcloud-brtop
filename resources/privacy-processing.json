@@ -13,7 +13,17 @@
       "recipients": [{"category":"Berechtigte BR-Mitglieder und Funktionsträger*innen","allowed_disclosures":["Für Legislatur, Besetzung und Planung erforderliche Profildaten"],"conditions":["Serverseitig geprüfter BR-Scope"]}],
       "data_sources": ["Nextcloud-Benutzer- und Gruppeninformationen", "Eingaben berechtigter Personen", "App-eigene Legislatur-, Listen- und Besetzungstabellen", "Optional angebundener Nextcloud-Kalender"],
       "legal_basis": ["Art. 6 Abs. 1 lit. c DSGVO — rechtliche Verpflichtung (fachliche Entscheidung Simon, 06.12.2026): Die Verarbeitung ist Teil der gesetzlichen Mitbestimmungsaufgaben des Betriebsrats nach BetrVG (Besetzung, Sitzung, Ladung, Protokoll, Beschlussdokumentation); die jeweilige Verarbeitung ist zur Erfüllung dieser Aufgabe erforderlich.", "Erforderlichkeit: Nur die für Legislatur, Besetzung und Sitzungsplanung erforderlichen Profildaten (UID, Anzeigename, E-Mail, Rolle, Listenrang, Aktivstatus); keine zusätzlichen Besetzungskopien."],
-      "retention": {"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Historische Legislaturen, Listen und Mitgliedsprofile","planned_processing":"Aufbewahrung, Einschränkung, Löschung oder Anonymisierung","missing_decision":"Fristen, Trigger und Nachweisumfang insbesondere nach Legislaturende","reason":"Die beschlossene Protokoll- und Beschlusspolicy legt den eigenständigen Lebenszyklus historischer Legislaturen, Listen und Mitgliedsprofile nicht fest.","technical_impact":"Keine automatische Maßnahme.","privacy_preserving_alternative":"Keine zusätzlichen Besetzungskopien erzeugen.","responsible_party":"Betriebsrat und Datenschutzbeauftragte","blocking":true},
+      "retention": {
+        "policy_id": "legislature_roster_term_plus_three_years",
+        "trigger": "Ende der Amtsperiode (Legislatur), zu der die historische Legislatur, Liste oder das Mitgliedsprofil gehört",
+        "duration_or_deadline": "Bis zum Ende der betroffenen Amtsperiode zuzüglich drei voller Kalenderjahre",
+        "action": "delete",
+        "conditions_or_holds": [
+          "Frist analog der Protokoll- und Beschluss-Policy (Ende der Amtsperiode plus drei volle Kalenderjahre).",
+          "Eine rechtliche oder datenschutzrechtliche Sperre gilt nur für den dokumentierten Zweck und Umfang, besitzt einen Prüftermin und darf nur durch Datenschutzbeauftragte begründet und auditiert gesetzt oder aufgehoben werden.",
+          "Keine automatische Ausführung vor dem vollständig freigegebenen und positiv wie negativ getesteten app-lokalen Retention-, Restore- und Backupvertrag."
+        ]
+      },
       "logging": {"audit_requirements":["Konfigurations- und Validierungsfehler datensparsam diagnostizieren"],"personal_data_policy":"Keine vollständigen Mitgliedsprofile, Kalenderinhalte oder Listen in technische Logs übernehmen."},
       "backup": {"relevance":{"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Persistierte Legislatur- und Besetzungsdaten","planned_processing":"Betriebliche Sicherung","missing_decision":"Backup-Relevanz und Dauer","reason":"Der betriebliche Backupzyklus ist unbekannt.","technical_impact":"Kein Entfall kann behauptet werden.","privacy_preserving_alternative":"Keine separate App-Sicherung anlegen.","responsible_party":"ungeklärt","blocking":false},"restore_handling":"Nach Restore wird die jeweilige Aufbewahrungsfrist aus dem ursprünglichen auslösenden Ereignis (z. B. tatsächliches Ende einer Freigabe) neu bewertet. Bereits abgelaufene ungesperrte Daten werden erneut zur Löschung eingeplant; unklarer oder veralteter Restore-/Prüfstatus stoppt weitere DELETE-Läufe. Eine fachliche Freigabe, Sperre oder ein sonstiger fachlicher Status wird niemals automatisch reaktiviert."},
       "exports_and_reports": {"article_15_relevance":"Explizite UID-Bezüge werden subjectgebunden ausgegeben.","other_outputs":["Berechtigte Legislatur- und Besetzungsansichten"],"minimization":"Fremde Personenbezüge und nicht sicher zuordenbare Inhalte bleiben aus der Selbstauskunft ausgeschlossen."},
@@ -31,7 +41,23 @@
       "data_subjects": ["Verantwortliche BR-Mitglieder", "In Gremieninhalten genannte Beschäftigte und Drittpersonen"],
       "purposes": ["Planung und Durchführung von BR-Sitzungen", "Strukturierte Tagesordnung, Beratung, Protokollierung und Beschlussdokumentation"],
       "access_roles": ["Berechtigte BR-Mitglieder und Funktionsträger*innen", "Native Nextcloud-Administration nur mit aktiver app-lokaler Freigabe"],
-      "recipients": {"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Vertrauliche Sitzungs-, Personal-, Protokoll- und Beschlussinhalte","planned_processing":"Bereitstellung an berechtigte Gremienrollen","missing_decision":"Empfängerkategorien und Inhaltsumfang je Sitzung und Dokumentart","reason":"Der heutige globale BR-Scope bildet keine fachlich abschließende Empfängerpolicy ab.","technical_impact":"Keine vollständige Empfängerfreigabe wird behauptet.","privacy_preserving_alternative":"Nur im engsten serverseitig berechtigten BR-Scope anzeigen.","responsible_party":"ungeklärt","blocking":true},
+      "recipients": [
+        {
+          "category": "Serverseitig berechtigte BR-Gremienrollen im geprüften App-Scope",
+          "allowed_disclosures": [
+            "Sitzungs-, Ladungs-, Protokoll-, Beschluss- und Dokumentinhalte entsprechend der jeweiligen fachlichen Berechtigung"
+          ],
+          "conditions": [
+            "Serverseitige Berechtigungsprüfung pro Sitzung und Dokumentart; kein pauschaler globaler BR-Scope"
+          ]
+        },
+        {
+          "category": "Externe Empfänger und nachgelagerte Freigaben",
+          "allowed_disclosures": [
+            "Keine durch die App initiierte Weitergabe; Dokument-Freigaben erfolgen nur durch explizite Nutzeraktion (native Nextcloud-Shares); externe Versandkanäle sind kundenlokal per AVV zu dokumentieren"
+          ]
+        }
+      ],
       "data_sources": ["Eingaben berechtigter BR-Mitglieder", "App-eigene Sitzungs-, TOP- und Protokolltabellen", "Konfigurierte Agenda-Vorlagen"],
       "legal_basis": ["Art. 6 Abs. 1 lit. c DSGVO — rechtliche Verpflichtung (fachliche Entscheidung Simon, 06.12.2026): Die Verarbeitung ist Teil der gesetzlichen Mitbestimmungsaufgaben des Betriebsrats nach BetrVG (Besetzung, Sitzung, Ladung, Protokoll, Beschlussdokumentation); die jeweilige Verarbeitung ist zur Erfüllung dieser Aufgabe erforderlich.", "Erforderlichkeit: Nur die für Tagesordnung, Protokoll und Beschlussfassung erforderlichen Inhalte; Freitext und Personennamen auf das Erforderliche begrenzt."],
       "retention": {"policy_id":"protocol_decision_attendance_term_plus_three_years","trigger":"Ende der Amtsperiode, zu der Protokoll, Beschluss oder Anwesenheitsnachweis gehört","duration_or_deadline":"Bis zum Ende der betroffenen Amtsperiode zuzüglich drei voller Kalenderjahre","action":"delete","conditions_or_holds":["Reine Agendaentwürfe folgen der dreijährigen Frist ab ihrem Sitzungsbezug, sofern sie nicht Bestandteil eines verabschiedeten Protokolls oder Beschlusses sind.","Personenbezogene TOP-Inhalte, Anhänge und Nachweise mit eigenständiger ungeklärter Spezialfrist bleiben bis zur gesonderten Fachentscheidung eingeschränkt; sie werden weder automatisch gelöscht noch als Volltext automatisch ausgegeben.","Eine rechtliche oder datenschutzrechtliche Sperre gilt nur für den dokumentierten Zweck und Umfang, besitzt einen Prüftermin und darf nur durch Datenschutzbeauftragte begründet und auditiert gesetzt oder aufgehoben werden.","Keine automatische Ausführung vor dem vollständig freigegebenen und positiv wie negativ getesteten app-lokalen Retention-, Restore- und Backupvertrag."]},
@@ -52,7 +78,23 @@
       "data_subjects": ["Geladene, abwesende und vertretende BR-Mitglieder", "Erstellende und bestätigende Personen"],
       "purposes": ["Unveränderlicher Nachweis der geladenen Besetzung", "Abwesenheitsprüfung und Vertretungsplanung", "Erzeugung einer Ladungsliste"],
       "access_roles": ["Berechtigte BR-Mitglieder und Funktionsträger*innen", "Native Nextcloud-Administration nur mit aktiver app-lokaler Freigabe"],
-      "recipients": {"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Empfänger-, Abwesenheits- und Vertretungsangaben","planned_processing":"Interne Ladung und Nachweisführung","missing_decision":"Empfängerkategorien und zulässiger Detailumfang","reason":"Die fachliche Empfängerpolicy ist nicht vollständig festgelegt.","technical_impact":"Keine abschließende Weitergabefreigabe.","privacy_preserving_alternative":"Nur erforderliche Ladungsangaben im BR-Scope verwenden.","responsible_party":"ungeklärt","blocking":true},
+      "recipients": [
+        {
+          "category": "Serverseitig berechtigte BR-Gremienrollen im geprüften App-Scope",
+          "allowed_disclosures": [
+            "Sitzungs-, Ladungs-, Protokoll-, Beschluss- und Dokumentinhalte entsprechend der jeweiligen fachlichen Berechtigung"
+          ],
+          "conditions": [
+            "Serverseitige Berechtigungsprüfung pro Sitzung und Dokumentart; kein pauschaler globaler BR-Scope"
+          ]
+        },
+        {
+          "category": "Externe Empfänger und nachgelagerte Freigaben",
+          "allowed_disclosures": [
+            "Keine durch die App initiierte Weitergabe; Dokument-Freigaben erfolgen nur durch explizite Nutzeraktion (native Nextcloud-Shares); externe Versandkanäle sind kundenlokal per AVV zu dokumentieren"
+          ]
+        }
+      ],
       "data_sources": ["Versiegelte Legislaturbesetzung", "Optionaler Nextcloud-Abwesenheitskalender", "Manuelle Bestätigung", "App-eigene Ladungs-, Snapshot- und Abwesenheitstabellen"],
       "legal_basis": ["Art. 6 Abs. 1 lit. c DSGVO — rechtliche Verpflichtung (fachliche Entscheidung Simon, 06.12.2026): Die Verarbeitung ist Teil der gesetzlichen Mitbestimmungsaufgaben des Betriebsrats nach BetrVG (Besetzung, Sitzung, Ladung, Protokoll, Beschlussdokumentation); die jeweilige Verarbeitung ist zur Erfüllung dieser Aufgabe erforderlich.", "Erforderlichkeit: Nur die für Ladung und Nachweis erforderlichen Angaben; Abwesenheitsgründe und Empfängerdetails werden minimiert."],
       "retention": {"policy_id":"invitation_snapshot_and_absence_three_years","trigger":"Datum der zugehörigen Sitzung","duration_or_deadline":"P3Y","action":"delete","conditions_or_holds":["Einladungen, Ladungssnapshots und Abwesenheitsvorschläge folgen der dreijährigen Frist, sofern sie nicht Bestandteil eines verabschiedeten Protokolls oder Beschlusses sind; dann gilt dessen Frist.","Eine rechtliche oder datenschutzrechtliche Sperre gilt nur für den dokumentierten Zweck und Umfang, besitzt einen Prüftermin und darf nur durch Datenschutzbeauftragte begründet und auditiert gesetzt oder aufgehoben werden.","Keine automatische Ausführung vor dem vollständig freigegebenen und getesteten app-lokalen Retention-, Restore- und Backupvertrag."]},
@@ -73,7 +115,23 @@
       "data_subjects": ["In Dokumenten genannte BR-Mitglieder, Beschäftigte und Drittpersonen", "Erzeugende und dateibesitzende Person"],
       "purposes": ["Erzeugung von Sitzungsunterlagen aus kanonischen Fachdaten", "Ablage im persönlichen Nextcloud-Dateibereich der erzeugenden Person"],
       "access_roles": ["Berechtigte erzeugende Person", "Weitere Empfänger*innen ausschließlich nach noch festzulegendem Datei- und Sharevertrag"],
-      "recipients": {"status":"PRIVACY-DECISION-REQUIRED","affected_data":"Erzeugte Dokumente und mögliche Freigaben aus dem persönlichen Dateibereich","planned_processing":"Nachgelagerte Weitergabe und Nutzung","missing_decision":"Empfängerkategorien, Share- und Dateiablagevertrag","reason":"BR TOP kontrolliert nachgelagerte Freigaben im persönlichen Files-Bereich nicht als Fachpolicy.","technical_impact":"Keine Weitergabefreigabe wird behauptet.","privacy_preserving_alternative":"Dateien ungeteilt im persönlichen Bereich halten.","responsible_party":"ungeklärt","blocking":true},
+      "recipients": [
+        {
+          "category": "Serverseitig berechtigte BR-Gremienrollen im geprüften App-Scope",
+          "allowed_disclosures": [
+            "Sitzungs-, Ladungs-, Protokoll-, Beschluss- und Dokumentinhalte entsprechend der jeweiligen fachlichen Berechtigung"
+          ],
+          "conditions": [
+            "Serverseitige Berechtigungsprüfung pro Sitzung und Dokumentart; kein pauschaler globaler BR-Scope"
+          ]
+        },
+        {
+          "category": "Externe Empfänger und nachgelagerte Freigaben",
+          "allowed_disclosures": [
+            "Keine durch die App initiierte Weitergabe; Dokument-Freigaben erfolgen nur durch explizite Nutzeraktion (native Nextcloud-Shares); externe Versandkanäle sind kundenlokal per AVV zu dokumentieren"
+          ]
+        }
+      ],
       "data_sources": ["Kanonische BR-TOP-Sitzungs-, Agenda-, Protokoll- und Ladungsdaten", "Validierte BRTop-AppConfig-Organisationsstammdaten", "App-eigene Tabelle brt_doc_templates mit Entwurfs- und Freigabestatus", "Aktuelle Nutzer-UID", "Nextcloud Files der erzeugenden Person"],
       "legal_basis": ["Art. 6 Abs. 1 lit. c DSGVO — rechtliche Verpflichtung (fachliche Entscheidung Simon, 06.12.2026): Die Verarbeitung ist Teil der gesetzlichen Mitbestimmungsaufgaben des Betriebsrats nach BetrVG (Besetzung, Sitzung, Ladung, Protokoll, Beschlussdokumentation); die jeweilige Verarbeitung ist zur Erfüllung dieser Aufgabe erforderlich.", "Erforderlichkeit: Nur die für die jeweilige Dokumentart (Einladung, Protokoll, Beschlussdokument) erforderlichen Inhalte; Ablage auf den erforderlichen Umfang begrenzt."],
       "retention": {"policy_id":"generated_document_follows_leading_record","trigger":"Trigger des führenden Protokolls, Beschlusses, Ladungssnapshots oder Agendaentwurfs","duration_or_deadline":"Identisch mit der Frist des führenden Datensatzes","action":"delete","conditions_or_holds":["Dokumentmetadaten und app-verantwortete erzeugte Datei werden koordiniert gelöscht; es entsteht keine längere unabhängige Dateiaufbewahrung.","Personenbezogene Inhalte oder Anhänge mit eigenständiger ungeklärter Spezialfrist bleiben bis zur gesonderten Fachentscheidung eingeschränkt.","Shares, externe Kopien, betriebliche Backupfristen und der sichere synchrone Datei-/Metadaten-Löschweg bleiben vor Ausführung gesondert zu klären und zu testen."]},
