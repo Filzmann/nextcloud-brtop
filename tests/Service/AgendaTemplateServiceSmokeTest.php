@@ -21,11 +21,34 @@ $emptySettings = new class extends BrtopSettingsService {
 $service = new AgendaTemplateService($emptySettings);
 $defaultItems = $service->regularBrMeetingItems();
 
-assertSameValue(9, count($defaultItems), 'Default regular BR meetings should include the expected TOP skeleton.');
-assertSameValue('Protokolle', $defaultItems[0]['subject'], 'Default template should start with protocols.');
-assertSameValue('personnel', $defaultItems[2]['key'], 'Default template should include a personnel section key.');
-assertSameValue('personnel', $defaultItems[3]['parent'], 'Personnel 99 TOP should be below the personnel section.');
-assertSameValue('report', $defaultItems[8]['agendaItemKind'], 'Consultation report should be a report item.');
+$rootItems = array_values(array_filter($defaultItems, static fn(array $item): bool => $item['level'] === 1));
+assertSameValue(
+    ['protocol', 'organisation', 'personnel', 'consultation_report'],
+    array_column($rootItems, 'type'),
+    'Die Ladung muss Organisation vor den personellen Einzelmaßnahmen führen.'
+);
+assertSameValue(
+    ['Protokolle', 'Arbeitsorganisatorisches', 'Personelle Einzelmaßnahmen', 'Bericht aus den Sprechstunden'],
+    array_column($rootItems, 'subject'),
+    'Die vier festen TOPs müssen der Sitzungsreihenfolge entsprechen.'
+);
+assertSameValue('report', $rootItems[3]['agendaItemKind'], 'Der Sprechstundenbericht bleibt ein Bericht.');
+$children = static fn(string $parent): array => array_values(array_filter(
+    $defaultItems,
+    static fn(array $item): bool => $item['parent'] === $parent
+));
+assertSameValue(
+    ['Nächste Sitzung', 'TOPs nächste Sitzung', 'Klärung von Terminen', 'Mini-Themen'],
+    array_column($children('organisation'), 'subject'),
+    'Die organisatorischen Aufgaben und Themen brauchen getrennte Unterpunkte.'
+);
+assertSameValue(
+    ['personnel_99', 'personnel_100', 'personnel_102'],
+    array_column($children('personnel'), 'type'),
+    'Die drei Personalverfahren bleiben getrennt.'
+);
+assertSameValue('Änderungswünsche und Korrekturen', $children('protocols')[0]['subject'], 'Korrekturen vor der Abstimmung');
+assertSameValue(true, $children('protocols')[1]['requiresResolution'], 'Abstimmung zum letzten Protokoll erhalten.');
 
 $customJson = json_encode([
     [

@@ -103,6 +103,21 @@ const html = window.BRTop.protocolEditor.protocolEditorHtml([
 assert(html.includes('&lt;TOP&gt;'));
 assert(html.includes('&lt;Text&gt;'));
 
+const consultationReport = window.BRTop.protocolEditor.protocolEditorHtml([
+    { id: 7, position: 4, subject: 'Bericht aus den Sprechstunden', protocol_blocks: [
+        { id: 21, block_type: 'consultation_heading', content: '07.12.2026 · <Mitglied A>' },
+        { id: 22, block_type: 'text', content: 'Entwurf & Rückfrage' },
+        { id: 23, block_type: 'consultation_heading', content: '10.12.2026 · Mitglied B' },
+        { id: 24, block_type: 'text', content: 'Keine wichtigen Ereignisse' }
+    ] }
+]);
+assert.match(consultationReport, /<h4[^>]*>07\.12\.2026 · &lt;Mitglied A&gt;<\/h4>/);
+assert.match(consultationReport, /<h4[^>]*>10\.12\.2026 · Mitglied B<\/h4>/);
+assert.match(consultationReport, /data-block-id="22">Entwurf &amp; Rückfrage<\/textarea>/);
+assert.match(consultationReport, /data-block-id="24">Keine wichtigen Ereignisse<\/textarea>/);
+assert(!consultationReport.includes('data-block-id="21"'));
+assert(!consultationReport.includes('data-block-id="23"'));
+
 const status = new FakeStatus('Gespeichert');
 const row = new FakeRow(status);
 const textarea = new FakeTextArea(

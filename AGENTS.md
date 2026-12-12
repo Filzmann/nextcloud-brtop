@@ -55,12 +55,12 @@ Architekturfolge: Refactorings sollen zuerst dieses Prozessmodell, Sitzungstypen
 Standardstruktur einer regulaeren BR-Sitzung:
 
 1. Protokolle
-2. Personelle Angelegenheiten
-3. Arbeitsorganisatorisches
-4. Bericht aus den Sprechstunden seit der letzten Sitzung
+2. Arbeitsorganisatorisches
+3. Personelle Einzelmaßnahmen
+4. Bericht aus den Sprechstunden
 5. Weitere Tagesordnungspunkte
 
-Unter TOP 2 derzeit beruecksichtigt:
+Unter TOP 3 derzeit beruecksichtigt:
 
 - Personelle Einzelmassnahmen nach Paragraf 99 BetrVG.
 - Vorlaeufige personelle Massnahmen nach Paragraf 100 BetrVG.
@@ -68,7 +68,7 @@ Unter TOP 2 derzeit beruecksichtigt:
 
 Einladung:
 
-- Paragraf-99-, Paragraf-100- und Paragraf-102-Faelle duerfen kompakt unter "Personelle Angelegenheiten" zusammengefasst werden.
+- Paragraf-99-, Paragraf-100- und Paragraf-102-Faelle duerfen kompakt unter "Personelle Einzelmaßnahmen" zusammengefasst werden.
 
 Protokoll:
 

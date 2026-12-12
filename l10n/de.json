@@ -492,6 +492,16 @@
     "{template} · Version {version} · {status}": "{template} · Version {version} · {status}",
     "§ 100 BetrVG": "§ 100 BetrVG",
     "§ 102 BetrVG": "§ 102 BetrVG",
-    "§ 99 BetrVG": "§ 99 BetrVG"
+    "§ 99 BetrVG": "§ 99 BetrVG",
+    "Änderungswünsche und Korrekturen": "Änderungswünsche und Korrekturen",
+    "TOPs nächste Sitzung": "TOPs nächste Sitzung",
+    "Klärung von Terminen": "Klärung von Terminen",
+    "Mini-Themen": "Mini-Themen",
+    "{datum} · {mitglied}": "{datum} · {mitglied}",
+    "Das Protokoll konnte nicht vorbereitet werden. Details stehen im Nextcloud-Log.": "Das Protokoll konnte nicht vorbereitet werden. Details stehen im Nextcloud-Log.",
+    "Protokoll konnte nicht vorbereitet werden.": "Protokoll konnte nicht vorbereitet werden.",
+    "3.1 Personelle Einzelmaßnahme nach": "3.1 Personelle Einzelmaßnahme nach",
+    "3.2 Vorläufige personelle Maßnahme nach": "3.2 Vorläufige personelle Maßnahme nach",
+    "3.3 Anhörung zu Kündigung nach": "3.3 Anhörung zu Kündigung nach"
   }
 }

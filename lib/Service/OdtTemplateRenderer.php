@@ -137,9 +137,9 @@ class OdtTemplateRenderer {
         $xml[] = $this->h('1. Protokolle', 1);
         $this->appendSimpleTops($xml, $groups['protocol'], '1', $this->t('Keine Protokolle eingetragen.'));
 
-        $xml[] = $this->h('2. Personelle Angelegenheiten', 1);
+        $xml[] = $this->h('3. Personelle Einzelmaßnahmen', 1);
 
-        $xml[] = $this->h('2.1 Personelle Einzelmaßnahmen nach § 99 BetrVG', 2);
+        $xml[] = $this->h('3.1 Personelle Einzelmaßnahmen nach § 99 BetrVG', 2);
         if (count($groups['personnel_99']) === 0) {
             $xml[] = $this->p($this->t('Keine personellen Einzelmaßnahmen nach § 99 BetrVG eingetragen.'), 'Text_20_body');
         } else {
@@ -159,7 +159,7 @@ class OdtTemplateRenderer {
             }
         }
 
-        $xml[] = $this->h('2.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG', 2);
+        $xml[] = $this->h('3.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG', 2);
         if (count($groups['personnel_100']) === 0) {
             $xml[] = $this->p($this->t('Keine vorläufigen personellen Maßnahmen nach § 100 BetrVG eingetragen.'), 'Text_20_body');
         } else {
@@ -179,7 +179,7 @@ class OdtTemplateRenderer {
             }
         }
 
-        $xml[] = $this->h('2.3 Anhörungen zu Kündigungen nach § 102 BetrVG', 2);
+        $xml[] = $this->h('3.3 Anhörungen zu Kündigungen nach § 102 BetrVG', 2);
         if (count($groups['personnel_102']) === 0) {
             $xml[] = $this->p($this->t('Keine Anhörungen zu Kündigungen nach § 102 BetrVG eingetragen.'), 'Text_20_body');
         } else {
@@ -199,8 +199,8 @@ class OdtTemplateRenderer {
             }
         }
 
-        $xml[] = $this->h('3. Arbeitsorganisatorisches:', 1);
-        $xml[] = $this->h('3.1 nächste Sitzung', 2);
+        $xml[] = $this->h('2. Arbeitsorganisatorisches:', 1);
+        $xml[] = $this->h('2.1 nächste Sitzung', 2);
         $xml[] = $this->p('Vorbereitung:', 'SmallTight');
         $xml[] = $this->p('Nachbereitung:', 'SmallTight');
         $xml[] = $this->p('Moderation:', 'SmallTight');
@@ -265,12 +265,12 @@ class OdtTemplateRenderer {
             '</text:table-of-content-source>',
             '<text:index-body>',
             '<text:p text:style-name="TocEntry1">1. Protokolle<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">2. Personelle Angelegenheiten<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.1 Personelle Einzelmaßnahmen nach § 99 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.3 Anhörungen zu Kündigungen nach § 102 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">3. Arbeitsorganisatorisches:<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">3.1 nächste Sitzung<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry1">3. Personelle Einzelmaßnahmen<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry2">3.1 Personelle Einzelmaßnahmen nach § 99 BetrVG<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry2">3.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry2">3.3 Anhörungen zu Kündigungen nach § 102 BetrVG<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry1">2. Arbeitsorganisatorisches:<text:tab/>1</text:p>',
+            '<text:p text:style-name="TocEntry2">2.1 nächste Sitzung<text:tab/>1</text:p>',
             '<text:p text:style-name="TocEntry1">4. Bericht aus den Sprechstunden<text:tab/>1</text:p>',
             '<text:p text:style-name="TocEntry1">5. Weitere Tagesordnungspunkte<text:tab/>1</text:p>',
             '</text:index-body>',

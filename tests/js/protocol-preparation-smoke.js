@@ -1,0 +1,160 @@
+const assert = require('node:assert/strict');
+const {
+    FakeButton,
+    FakeElement,
+    createElementMap,
+    installDocument
+} = require('../../../test-harness/js/helpers/fake-dom.js');
+
+const elements = createElementMap([
+    'brtop-app', 'state', 'new-meeting', 'manage-legislature', 'review-absences',
+    'back-to-sessions', 'back-from-legislature', 'back-from-absences', 'back-to-detail',
+    'detail-create-invitation', 'detail-edit-protocol', 'generate-protocol-document',
+    'protocol-heading', 'protocol-editor', 'sessions-view', 'meeting-detail-view',
+    'protocol-view', 'legislature-view', 'absence-view'
+]);
+const byId = (id) => elements.get(id) || null;
+const canonicalTops = [
+    { id: 1, subject: 'Protokolle', agenda_number: '1' },
+    { id: 2, subject: 'Arbeitsorganisatorisches', agenda_number: '2' },
+    { id: 3, subject: 'Personelle Einzelmaßnahmen', agenda_number: '3' },
+    { id: 4, subject: 'Bericht aus den Sprechstunden', agenda_number: '4' },
+    { id: 5, subject: 'Weiterer TOP', position: 5 }
+];
+let meetings = [
+    { id: 10, title: 'Reguläre Sitzung', meeting_type: 'regular_br', invitation_status: 'created', tops: canonicalTops },
+    { id: 20, title: 'Freie Sitzung', meeting_type: 'custom', invitation_status: 'created', tops: [] },
+    { id: 30, title: 'Entwurf', meeting_type: 'regular_br', invitation_status: 'not_created', tops: [] }
+];
+const calls = [];
+const errors = [];
+let canManageSession = true;
+let prepare = async () => ({ ok: true, imported: 0 });
+
+global.window = {};
+global.Element = FakeElement;
+global.HTMLTextAreaElement = FakeElement;
+installDocument(elements);
+
+require('../../js/shared/model.js');
+require('../../js/shared/repository.js');
+require('../../js/models/protocol-block.js');
+require('../../js/models/generated-document.js');
+require('../../js/models/agenda-item.js');
+require('../../js/models/meeting.js');
+require('../../js/repositories/meeting-repository.js');
+require('../../js/repositories/legislature-repository.js');
+require('../../js/modules/view-router.js');
+
+const emptyController = { createController: () => ({ init() {}, hide() {}, render() {} }) };
+Object.assign(window.BRTop, {
+    api: {
+        async request(path, options = {}) {
+            calls.push({ path, options });
+            if (path === '/api/state') {
+                return { meetings, capabilities: { canManageSession } };
+            }
+            if (path === '/api/meetings/10/protocol/prepare') {
+                return prepare();
+            }
+
+            throw new Error('Unerwartete Anfrage ' + path);
+        }
+    },
+    ui: {
+        byId,
+        esc: value => String(value).replace(/[&<>]/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;'
+        })[character]),
+        agendaNumber: top => top.agendaNumberLabel(),
+        buttonPresetHtml: () => '',
+        showError: (error, message) => errors.push({ error, message })
+    },
+    meetingList: { sessionTableHtml: () => '' },
+    meetingDetail: emptyController,
+    topForm: emptyController,
+    agendaEditor: emptyController,
+    legislatureEditor: emptyController,
+    absenceReview: emptyController,
+    persistentHorizontalScroll: { bind() {} }
+});
+
+require('../../js/components/protocol-editor.js');
+require('../../js/main.js');
+
+async function openMeeting(id) {
+    await byId('state').listeners.click({ target: new FakeButton({ action: 'edit-meeting', id }) });
+}
+
+async function openProtocol() {
+    return byId('detail-edit-protocol').listeners.click();
+}
+
+(async () => {
+    await new Promise(resolve => setImmediate(resolve));
+    await openMeeting(10);
+    calls.length = 0;
+
+    prepare = async () => {
+        canonicalTops[3].protocol_blocks = [
+            { id: 40, block_type: 'consultation_heading', content: '10.12.2026 · <Mitglied>' },
+            { id: 41, block_type: 'text', content: 'Wichtiges Ereignis' }
+        ];
+        return { ok: true, imported: 0 };
+    };
+    await openProtocol();
+    assert.deepEqual(calls, [
+        { path: '/api/meetings/10/protocol/prepare', options: { method: 'POST' } },
+        { path: '/api/state', options: {} }
+    ], 'Die geladene BR-Sitzung wird vorbereitet und der Editor lädt auch bei null eigenen Übernahmen neu.');
+    assert.equal(byId('protocol-view').hidden, false);
+    const protocol = byId('protocol-editor').innerHTML;
+    assert.match(protocol, /<h4[^>]*>10\.12\.2026 · &lt;Mitglied&gt;<\/h4>/);
+    assert.match(protocol, /data-block-id="41">Wichtiges Ereignis<\/textarea>/);
+    assert.match(protocol, /2\.<\/span>\s+Arbeitsorganisatorisches[\s\S]*3\.<\/span>\s+Personelle Einzelmaßnahmen[\s\S]*4\.<\/span>\s+Bericht aus den Sprechstunden[\s\S]*5\.<\/span>\s+Weiterer TOP/);
+
+    calls.length = 0;
+    for (const id of [20, 30]) {
+        await openMeeting(id);
+        await openProtocol();
+        assert.equal(byId('protocol-view').hidden, false);
+    }
+    assert.deepEqual(calls, [], 'Freie und noch ungeladene Sitzungen öffnen den Editor ohne Vorbereitung.');
+
+    await openMeeting(10);
+    prepare = async () => { throw new Error('403'); };
+    await openProtocol();
+    assert.equal(byId('protocol-view').hidden, true);
+    assert.equal(byId('meeting-detail-view').hidden, false);
+    assert.equal(byId('detail-edit-protocol').disabled, false);
+    assert.equal(errors.pop().error.message, '403');
+
+    let finishPrepare;
+    prepare = () => new Promise(resolve => { finishPrepare = resolve; });
+    const openPending = openProtocol();
+    await openMeeting(20);
+    finishPrepare({ ok: true, imported: 1 });
+    await openPending;
+    assert.equal(byId('protocol-view').hidden, true, 'Eine spätere Antwort öffnet keinen Editor für eine andere Sitzung.');
+
+    await openMeeting(10);
+    const openBeforeBack = openProtocol();
+    byId('back-to-sessions').listeners.click();
+    finishPrepare({ ok: true, imported: 1 });
+    await openBeforeBack;
+    assert.equal(byId('sessions-view').hidden, false, 'Die Antwort übergeht die Rückkehr zur Sitzungsübersicht nicht.');
+
+    canManageSession = false;
+    await openMeeting(10);
+    await byId('back-to-detail').listeners.click();
+    calls.length = 0;
+    await openProtocol();
+    assert.equal(byId('protocol-view').hidden, false);
+    assert.deepEqual(calls, [], 'Ohne projizierte Bearbeitungsberechtigung erfolgt kein vorbereitender Schreibaufruf.');
+    assert.deepEqual(errors, []);
+
+    console.log('BRTop protocol preparation smoke test passed.');
+})().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+});

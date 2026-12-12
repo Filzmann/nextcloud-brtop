@@ -120,7 +120,35 @@
         protocolEditor.afterRender();
     }
 
-    function openProtocolEditor() {
+    async function openProtocolEditor() {
+        const meeting = currentMeeting();
+        const meetingId = meeting ? String(meeting.id) : null;
+        const needsPrepare = Boolean(
+            meeting
+            && meetingId
+            && meeting.meeting_type === 'regular_br'
+            && meeting.invitation_status === 'created'
+            && capabilities.canManageSession
+        );
+
+        if (needsPrepare) {
+            try {
+                await meetingRepository.prepareProtocol(meetingId);
+            } catch (e) {
+                showError(e, translate('brtop', translate('brtop', 'Protokoll konnte nicht vorbereitet werden.')));
+                return;
+            }
+
+            const stillCurrent = () => String(selectedMeetingId) === meetingId && byId('meeting-detail-view').hidden === false;
+            if (!stillCurrent()) {
+                return;
+            }
+            await loadState();
+            if (!stillCurrent()) {
+                return;
+            }
+        }
+
         renderProtocolEditor();
         viewRouter.show('protocol-view');
     }
@@ -265,7 +293,7 @@
     });
 
     byId('detail-edit-protocol').addEventListener('click', () => {
-        openProtocolEditor();
+        return openProtocolEditor();
     });
 
     const documentsArea = byId('meeting-documents');

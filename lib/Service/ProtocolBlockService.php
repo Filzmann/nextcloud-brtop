@@ -50,8 +50,13 @@ class ProtocolBlockService {
         }
     }
 
+    public function deleteForTop(int $meetingId, int $topId): void {
+        $this->assertAgendaItemExists($meetingId, $topId);
+        $this->protocolBlockStore->deleteForTop($meetingId, $topId);
+    }
+
     private function normalizeBlockType(string $blockType): string {
-        if ($blockType !== 'text') {
+        if (!in_array($blockType, ['text', 'consultation_heading'], true)) {
             return 'text';
         }
 

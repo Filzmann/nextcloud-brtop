@@ -10,6 +10,13 @@
 
     function protocolBlockHtml(top, block) {
         const content = block && typeof block.content === 'string' ? block.content : '';
+        const blockType = block && typeof block.block_type === 'string' ? block.block_type : 'text';
+
+        if (blockType === 'consultation_heading') {
+            return `
+            <h4 class="brtop-consultation-heading">${esc(content)}</h4>
+        `;
+        }
 
         return `
             <div class="brtop-protocol-block-row">

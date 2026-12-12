@@ -96,7 +96,7 @@ class AgendaItem {
     public function typeLabel(): string {
         return match ($this->type) {
             'protocol', 'protokolle' => 'Protokolle',
-            'personnel' => $this->t('Personelle Angelegenheiten'),
+            'personnel' => $this->t('Personelle Einzelmaßnahmen'),
             'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => $this->t('Personelle Einzelmaßnahme nach § 99 BetrVG'),
             'personnel_100' => $this->t('Vorläufige personelle Maßnahme nach § 100 BetrVG'),
             'personnel_102', 'kuendigung', 'pe_kuendigung' => $this->t('Anhörung zu Kündigung nach § 102 BetrVG'),

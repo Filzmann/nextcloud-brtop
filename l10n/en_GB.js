@@ -493,6 +493,16 @@ OC.L10N.register(
     "{template} · Version {version} · {status}" : "{template} · Version {version} · {status}",
     "§ 100 BetrVG" : "§ 100 BetrVG",
     "§ 102 BetrVG" : "§ 102 BetrVG",
-    "§ 99 BetrVG" : "§ 99 BetrVG"
+    "§ 99 BetrVG" : "§ 99 BetrVG",
+    "Änderungswünsche und Korrekturen" : "Amendment requests and corrections",
+    "TOPs nächste Sitzung" : "Agenda items for the next meeting",
+    "Klärung von Terminen" : "Clarification of dates",
+    "Mini-Themen" : "Mini topics",
+    "{datum} · {mitglied}" : "{date} · {member}",
+    "Das Protokoll konnte nicht vorbereitet werden. Details stehen im Nextcloud-Log." : "The minutes could not be prepared. Details are in the Nextcloud log.",
+    "Protokoll konnte nicht vorbereitet werden." : "The minutes could not be prepared.",
+    "3.1 Personelle Einzelmaßnahme nach" : "3.1 Individual personnel measure pursuant to",
+    "3.2 Vorläufige personelle Maßnahme nach" : "3.2 Provisional personnel measure pursuant to",
+    "3.3 Anhörung zu Kündigung nach" : "3.3 Hearing on dismissal pursuant to"
 },
 "nplurals=2; plural=(n != 1);");

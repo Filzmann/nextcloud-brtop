@@ -249,15 +249,26 @@ class DocumentContentService {
             foreach ($blocks as $block) {
                 $blockData = $this->protocolBlockData($block);
                 $content = trim((string)($blockData['content'] ?? ''));
-                if ($content !== '') {
-                    $contents[] = $content;
+                if ($content === '') {
+                    continue;
                 }
+                if (($blockData['block_type'] ?? 'text') === 'consultation_heading') {
+                    $contents[] = '### ' . $content;
+                    continue;
+                }
+
+                $contents[] = $this->escapeMarkdown($content);
             }
 
             return implode("\n\n", $contents);
         }
 
         return trim((string)($topData['protocol_content'] ?? ''));
+    }
+
+    /** Fremde Markdown-/HTML-Elemente in Protokolltexten neutralisieren. */
+    private function escapeMarkdown(string $text): string {
+        return preg_replace('/([\\\\`*_\[<#!])/', '\\\\$1', $text) ?? $text;
     }
 
     private function meetingData(array|Meeting $meeting): array {
