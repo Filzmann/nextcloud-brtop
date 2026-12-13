@@ -30,7 +30,6 @@ use OCP\IUserSession;
 final class StandaloneNavigationListener extends SuiteStandaloneNavigationListener {
     public const ORDER = 88;
     private const APP_ID = 'brtop';
-    private const SUITE = 'br';
 
     public function __construct(
         IUserSession $userSession,
@@ -46,7 +45,7 @@ final class StandaloneNavigationListener extends SuiteStandaloneNavigationListen
             $navigation,
             new SuiteMenuReader($capabilitiesManager),
             self::APP_ID,
-            self::SUITE,
+            \OCA\BrTop\ProductFamily\ProductFamily::FAMILY,
             fn(): array => [
                 'id' => self::APP_ID,
                 'type' => INavigationManager::TYPE_APPS,
