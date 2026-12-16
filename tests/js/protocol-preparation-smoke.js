@@ -30,6 +30,8 @@ const calls = [];
 const errors = [];
 let canManageSession = true;
 let prepare = async () => ({ ok: true, imported: 0 });
+const currentState = () => ({ meetings, capabilities: { canManageSession } });
+let loadMeetingState = async () => currentState();
 
 global.window = {};
 global.Element = FakeElement;
@@ -52,7 +54,7 @@ Object.assign(window.BRTop, {
         async request(path, options = {}) {
             calls.push({ path, options });
             if (path === '/api/state') {
-                return { meetings, capabilities: { canManageSession } };
+                return loadMeetingState();
             }
             if (path === '/api/meetings/10/protocol/prepare') {
                 return prepare();
@@ -129,6 +131,14 @@ async function openProtocol() {
     assert.equal(byId('detail-edit-protocol').disabled, false);
     assert.equal(errors.pop().error.message, '403');
 
+    prepare = async () => ({ ok: true, imported: 0 });
+    loadMeetingState = async () => { throw new Error('Zustand nicht geladen'); };
+    await openProtocol();
+    assert.equal(byId('protocol-view').hidden, true);
+    assert.equal(byId('meeting-detail-view').hidden, false);
+    assert.equal(errors.pop().error.message, 'Zustand nicht geladen');
+    loadMeetingState = async () => currentState();
+
     let finishPrepare;
     prepare = () => new Promise(resolve => { finishPrepare = resolve; });
     const openPending = openProtocol();
@@ -143,6 +153,36 @@ async function openProtocol() {
     finishPrepare({ ok: true, imported: 1 });
     await openBeforeBack;
     assert.equal(byId('sessions-view').hidden, false, 'Die Antwort übergeht die Rückkehr zur Sitzungsübersicht nicht.');
+
+    await openMeeting(10);
+    calls.length = 0;
+    const opening = openProtocol();
+    const duplicateOpening = openProtocol();
+    assert.equal(calls.length, 1, 'Ein zweiter Klick erzeugt während der Vorbereitung keinen zweiten POST.');
+    finishPrepare({ ok: true, imported: 0 });
+    await Promise.all([opening, duplicateOpening]);
+    assert.deepEqual(calls, [
+        { path: '/api/meetings/10/protocol/prepare', options: { method: 'POST' } },
+        { path: '/api/state', options: {} }
+    ], 'Ein Doppelklick bereitet denselben Entwurf nur einmal vor.');
+    assert.equal(byId('protocol-view').hidden, false);
+
+    await openMeeting(10);
+    prepare = async () => ({ ok: true, imported: 0 });
+    let finishState;
+    loadMeetingState = () => new Promise(resolve => { finishState = resolve; });
+    const openWhileLoading = openProtocol();
+    await new Promise(resolve => setImmediate(resolve));
+    await openMeeting(20);
+    await openMeeting(10);
+    finishState({ meetings: [{ ...meetings[0], title: 'Veralteter Zustand' }], capabilities: { canManageSession } });
+    await openWhileLoading;
+    assert.equal(byId('protocol-view').hidden, true, 'Ein älterer Öffnungsvorgang übergeht die erneute Auswahl nicht.');
+    loadMeetingState = async () => currentState();
+
+    await openMeeting(20);
+    await openProtocol();
+    assert.equal(byId('protocol-heading').textContent, 'Protokoll: Freie Sitzung', 'Eine veraltete Antwort ersetzt die aktuelle Sitzungsliste nicht.');
 
     canManageSession = false;
     await openMeeting(10);

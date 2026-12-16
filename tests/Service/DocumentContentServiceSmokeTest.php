@@ -154,6 +154,14 @@ foreach (['Mitglied A', 'Beispiel', 'Keine wichtigen Ereignisse'] as $privateTex
     }
 }
 
+$report['protocol_blocks'][0]['content'] = "04.12.2026 · [Name](https://example.invalid)\n# Fake";
+$escapedHeading = $contentService->protocolTemplate($meeting, [$report]);
+assertContainsString('### 04.12.2026 · \[Name]', $escapedHeading, 'Mitgliedsnamen dürfen keine externen Links erzeugen.');
+if (str_contains($escapedHeading, "\n# Fake"))
+{
+    throw new RuntimeException('Der Anzeigename darf keine weiteren Überschriften erzeugen.');
+}
+
 $missingQuestionsTop = new AgendaItem([
     'id' => 8,
     'meeting_id' => 3,

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- BR-Gruppen-Erkennung: Fallback ohne Vertrags-Snapshot nutzt den kanonischen `BrRoleGroupDetector` (flz_shared 0.6.0) — vorhandene passende Gruppen (z. B. „BR-Mitglieder“/„Betriebsrat*“) werden erkannt und wiederverwendet, statt Duplikate anzulegen; Legacy-Mitgliedergruppe und Defaults nur als Fallback. Vendor-Bundle auf 0.6.0 aktualisiert. Erweiterter `BrGroupsServiceSmokeTest`.
+
+## Unreleased
 - Version 0.1.36: Harte App-Abhängigkeiten entfernt (MKT-BRTOP-01) — `appinfo/info.xml` deklariert nur noch `php` (min 8.3) und `nextcloud` (33–35); das Template lädt keine `orgsuite`-Assets mehr, das Host-Div `orgsuite-host` bleibt für die Suite-Navigation erhalten. Eigener `StandaloneNavigationListener` registriert den Standalone-Einstieg „Sitzungen". `BrCalendarAbsenceService::suggestedMemberUids()` ist fail-closed: ohne aktivierte calendar-App (`IManager::isEnabled() === false`) wird `[]` geliefert, ohne Lookup. BR-Rollen- und Sprechstundenbericht-Gateways waren bereits fail-closed (IAppManager + class_exists + try/catch). SuiteNavigationSmokeTest invertiert: keine `<app>`-Deps, keine `orgsuite`-Assets im Template, Host-Div und Standalone-Listener präsent.
 
 - PermissionProvider jetzt vollständig (`complete: true`): Die BR-Datenschutzberechtigung ist gruppenbasiert — neue Regel `brtop.br_dpo` mit Bedingung `(Gruppe BR-Mitglieder UND Gruppe <dpo-group>)` (UND-Zellen in der Permission-Matrix). `BrTopPermissionSourceInterface::dpoGroupId()` reicht die app-lokale Zuweisungsgruppe (AppConfig `br_dpo_group`, Default `br_dpo`) an den Provider durch (`BrDpoAssignmentService::dpoGroupId()` public). Der Matrix-Scan meldet brtop damit als `SUPPORTED` statt `Unklar`.
@@ -10,7 +13,13 @@
 - JavaScript-L10N-Collector erkennt app-eigene Übersetzungsschlüssel wieder; eine synthetische Positiv-/Fremd-App-Probe sichert das bestehende Gate ab.
 - Dokumentvorlageneditor übersetzt Labels, Versionsstatus und ODT-Vorschau genau einmal; der UI-Smoke prüft den englischen Katalog und verweigerte Vorschau ohne Datei.
 
-- Unreleased: Cross-App-Consumer „Bericht aus den Sprechstunden“ — `SprechstundenberichtGateway` (fail-closed, V1-Vertrag `brsprechstundenbuch`) + `SprechstundenberichtService::appendToMeeting` hängt an `planNextRegular` den TOP „Bericht aus den Sprechstunden“ mit Sub-TOP je Sprechstunde (Metadaten: Datum, Mitglied, Anzahlen) an; ohne Provider bleibt die Sitzung unverändert. Tests inkl. Stichtag-Logik und Negativfälle; CI checkt brsprechstundenbuch für den Vertrag aus.
+- Neue Standardladungen ordnen Protokolle, Arbeitsorganisatorisches,
+  personelle Einzelmaßnahmen und Sprechstundenbericht als TOP 1 bis 4.
+  Variable TOPs bleiben in der gemeinsamen Tagesordnung.
+- BRTop übernimmt den Sprechstundenbericht erstmals beim Bearbeiten oder
+  Erzeugen des Protokolls ab dem Sitzungstag. Der öffentliche V1-Dienst des
+  BR-Sprechstundenbuchs liefert pro Termin die wichtigen Kurztexte. Eigene
+  Bearbeitungen bleiben beim erneuten Öffnen und Exportieren erhalten.
 
 - min-version auf Nextcloud 33 angehoben: NC 29–32 sind offiziell EOL (25.11.2026); der RC-Kompatibilitätsgate zeigte auf NC 29 eine nicht vorhandene private API (`AppManager::getEnabledApps()`).
 - Zustandslose Browserbausteine aus `flz_shared` 0.1.0 werden als geprüftes,

@@ -25,7 +25,10 @@ class DocumentGenerationService {
         private OdtTemplateRenderer $odtRenderer,
         private DocumentTemplateProvider $templates,
         private BrtopSettingsService $settings,
-        private ?IL10N $l10n = null) {
+        private ProtocolPreparationService $preparation,
+        private ?IL10N $l10n = null,
+    )
+    {
     }
 
     /** Lokalisierung fachlicher Texte; im Test ohne IL10N identity. */
@@ -82,6 +85,7 @@ class DocumentGenerationService {
         $meetingData = $meeting->toRepositoryData();
 
         try {
+            $this->preparation->prepare($meetingId, $uid);
             $tops = $this->withProtocolBlocks($meetingId, $this->agendaService->itemsForMeeting($meetingId));
 
             $basePath = $this->fileExportService->meetingFolder($meeting);

@@ -172,6 +172,11 @@ assertSameValue(1, $meetingRepository->transactions, 'Planning should run inside
 assertSameValue('regular_br', $meetingStore->savedMeetings[3]['meeting_type'], 'Regular planning should create a regular BR meeting.');
 assertSameValue('planned', $meetingStore->savedMeetings[3]['invitation_status'], 'Regular planning should mark the invitation as planned.');
 assertSameValue(43, $agendaService->templateCalls[0]['meetingId'], 'Template TOPs should be created for the saved meeting.');
+assertSameValue(
+    [['meetingId' => 43, 'items' => $templateService->regularBrMeetingItems()]],
+    $agendaService->templateCalls,
+    'Bei der Planung nur die unveränderte Standardvorlage mit einem Berichts-TOP anlegen.'
+);
 assertSameValue('Protokolle', $agendaService->templateCalls[0]['items'][0]['subject'], 'Template TOPs should be passed through.');
 
 $service->delete(43);

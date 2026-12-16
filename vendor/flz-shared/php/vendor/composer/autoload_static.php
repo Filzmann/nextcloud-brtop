@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c
+class ComposerStaticInitBrTopFlzSharedaf35b220f8648e5e
 {
     public static $prefixLengthsPsr4 = array (
         'O' => 
@@ -34,6 +34,7 @@ class ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Controller\\ApiResponder' => __DIR__ . '/../..' . '/src/Controller/ApiResponder.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Model\\ModelApiTrait' => __DIR__ . '/../..' . '/src/Model/ModelApiTrait.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\AppLogger' => __DIR__ . '/../..' . '/src/Service/AppLogger.php',
+        'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\BrRoleGroupDetector' => __DIR__ . '/../..' . '/src/Service/BrRoleGroupDetector.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\DemoAccountProvisioningService' => __DIR__ . '/../..' . '/src/Service/DemoAccountProvisioningService.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\Service\\GroupProvisioningService' => __DIR__ . '/../..' . '/src/Service/GroupProvisioningService.php',
         'OCA\\BrTop\\Vendor\\Filzmann\\Shared\\SuiteNavigation\\StandaloneNavigationListener' => __DIR__ . '/../..' . '/src/SuiteNavigation/StandaloneNavigationListener.php',
@@ -43,9 +44,9 @@ class ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInitBrTopFlzShared4cfe1f028d2a695c::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitBrTopFlzSharedaf35b220f8648e5e::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitBrTopFlzSharedaf35b220f8648e5e::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInitBrTopFlzSharedaf35b220f8648e5e::$classMap;
 
         }, null, ClassLoader::class);
     }

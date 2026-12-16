@@ -253,7 +253,8 @@ class DocumentContentService {
                     continue;
                 }
                 if (($blockData['block_type'] ?? 'text') === 'consultation_heading') {
-                    $contents[] = '### ' . $content;
+                    $heading = str_replace(["\r", "\n"], ' ', $content);
+                    $contents[] = '### ' . $this->escapeMarkdown($heading);
                     continue;
                 }
 

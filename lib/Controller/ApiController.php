@@ -353,7 +353,16 @@ class ApiController extends Controller {
 
         try {
             $block = $this->protocolBlockService->addBlock($meetingId, $topId, $blockType, $content);
-        } catch (\OutOfBoundsException $e) {
+        }
+        catch (\InvalidArgumentException $e)
+        {
+            return new DataResponse([
+                'ok' => false,
+                'message' => $this->t($e->getMessage()),
+            ], Http::STATUS_BAD_REQUEST);
+        }
+        catch (\OutOfBoundsException $e)
+        {
             return new DataResponse([
                 'ok' => false,
                 'message' => $this->t($e->getMessage()),

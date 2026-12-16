@@ -34,7 +34,7 @@ class SprechstundenprotokollGateway
     {
         try
         {
-            if (!in_array(self::PROVIDER_APP_ID, $this->apps->getEnabledApps(), true))
+            if (!$this->apps->isEnabledForUser(self::PROVIDER_APP_ID))
             {
                 return null;
             }

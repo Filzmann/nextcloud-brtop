@@ -84,10 +84,10 @@ class AgendaItem {
 
         return match ($this->type) {
             'protocol', 'protokolle' => '1.' . $this->position,
-            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => '2.1.' . $this->position,
-            'personnel_100' => '2.2.' . $this->position,
-            'personnel_102', 'kuendigung', 'pe_kuendigung' => '2.3.' . $this->position,
-            'organisation' => '3.' . $this->position,
+            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => '3.1.' . $this->position,
+            'personnel_100' => '3.2.' . $this->position,
+            'personnel_102', 'kuendigung', 'pe_kuendigung' => '3.3.' . $this->position,
+            'organisation' => '2.' . $this->position,
             'consultation_report', 'sprechstunden' => '4.' . $this->position,
             default => '5.' . $this->position,
         };

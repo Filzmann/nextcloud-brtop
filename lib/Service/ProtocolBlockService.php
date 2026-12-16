@@ -22,10 +22,15 @@ class ProtocolBlockService {
     ): ProtocolBlock {
         $this->assertAgendaItemExists($meetingId, $topId);
 
+        if ($blockType === 'consultation_heading')
+        {
+            throw new \InvalidArgumentException('Ungültiger Protokollblock.');
+        }
+
         return $this->protocolBlockStore->addBlock(
             $meetingId,
             $topId,
-            $this->normalizeBlockType($blockType),
+            'text',
             $content
         );
     }
@@ -38,6 +43,12 @@ class ProtocolBlockService {
     ): void {
         $this->assertAgendaItemExists($meetingId, $topId);
 
+        $block = $this->protocolBlockStore->findOneForMeeting($meetingId, $topId, $blockId);
+        if ($block === null || !$block->isTextBlock())
+        {
+            throw new \OutOfBoundsException('Protokollblock nicht gefunden.');
+        }
+
         $updated = $this->protocolBlockStore->updateContent($meetingId, $topId, $blockId, $content);
         if (!$updated) {
             throw new \OutOfBoundsException('Protokollblock nicht gefunden.');
@@ -48,18 +59,5 @@ class ProtocolBlockService {
         if ($this->agendaService->itemForMeeting($meetingId, $topId) === null) {
             throw new \OutOfBoundsException('TOP nicht gefunden.');
         }
-    }
-
-    public function deleteForTop(int $meetingId, int $topId): void {
-        $this->assertAgendaItemExists($meetingId, $topId);
-        $this->protocolBlockStore->deleteForTop($meetingId, $topId);
-    }
-
-    private function normalizeBlockType(string $blockType): string {
-        if (!in_array($blockType, ['text', 'consultation_heading'], true)) {
-            return 'text';
-        }
-
-        return $blockType;
     }
 }

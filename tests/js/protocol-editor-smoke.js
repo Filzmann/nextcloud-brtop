@@ -169,6 +169,57 @@ controller.init();
     assert.strictEqual(textarea.dataset.dirty, '0');
     assert.strictEqual(status.textContent, 'Gespeichert');
 
+    const pending = [];
+    repository.saveProtocolBlock = (meetingId, topId, blockId, content) => new Promise((resolve, reject) => {
+        pending.push({ content, resolve, reject });
+    });
+    const changeText = value => {
+        textarea.value = value;
+        editor.listeners.input({ target: textarea });
+    };
+    const blurTextarea = () => editor.listeners.blur({ target: textarea });
+    const settle = () => new Promise(resolve => setImmediate(resolve));
+
+    changeText('Erste Änderung');
+    blurTextarea();
+    await settle();
+    assert.deepStrictEqual(pending.map(save => save.content), ['Erste Änderung']);
+    changeText('Zweite Änderung');
+    pending[0].resolve();
+    await settle();
+    assert.strictEqual(textarea.dataset.lastSaved, 'Erste Änderung', 'Nur der bestätigte Text ist gespeichert.');
+    assert.strictEqual(textarea.dataset.dirty, '1');
+    assert.notStrictEqual(status.textContent, 'Gespeichert');
+
+    let exportReady = false;
+    const exportSave = controller.saveDirty().then(() => { exportReady = true; });
+    await settle();
+    assert.deepStrictEqual(pending.map(save => save.content), ['Erste Änderung', 'Zweite Änderung'], 'Blur und Export teilen den laufenden Schreibvorgang.');
+    assert.strictEqual(exportReady, false);
+    pending[1].resolve();
+    await exportSave;
+    assert.strictEqual(textarea.dataset.lastSaved, 'Zweite Änderung');
+    assert.strictEqual(textarea.dataset.dirty, '0');
+    assert.strictEqual(status.textContent, 'Gespeichert');
+
+    changeText('Wiederholbarer Text');
+    const failedSave = controller.saveDirty();
+    const rejected = assert.rejects(failedSave, /Schreiben fehlgeschlagen/);
+    await settle();
+    pending[2].reject(new Error('Schreiben fehlgeschlagen'));
+    await rejected;
+    assert.strictEqual(textarea.dataset.lastSaved, 'Zweite Änderung');
+    assert.strictEqual(textarea.dataset.dirty, '1');
+    assert.strictEqual(status.textContent, 'Fehler beim Speichern');
+
+    const retry = controller.saveDirty();
+    await settle();
+    assert.strictEqual(pending[3].content, 'Wiederholbarer Text');
+    pending[3].resolve();
+    await retry;
+    assert.strictEqual(textarea.dataset.lastSaved, 'Wiederholbarer Text');
+    assert.strictEqual(textarea.dataset.dirty, '0');
+
     await editor.listeners.click({
         target: new FakeButton({
             action: 'add-protocol-block',

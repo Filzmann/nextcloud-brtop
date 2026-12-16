@@ -43,6 +43,12 @@ assertSameValue(
     'Personnel §99 TOPs should build the expected default resolution question.'
 );
 
+foreach (['organisation' => '2.1', 'personnel_99' => '3.1.1', 'personnel_100' => '3.2.1', 'personnel_102' => '3.3.1'] as $type => $number)
+{
+    $fallback = new AgendaItem(['position' => 1, 'type' => $type]);
+    assertSameValue($number, $fallback->number(), 'Fehlende Nummern folgen der neuen Standardreihenfolge.');
+}
+
 $document = new GeneratedDocument([
     'id' => 1,
     'meeting_id' => 3,

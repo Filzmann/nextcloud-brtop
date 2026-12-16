@@ -61,6 +61,16 @@ namespace {
         }
     }
 
+    $processings = array_column($catalog->toArray()['processings'], null, 'processing_id');
+    $minutes = $processings['meeting_agenda_and_protocol_management'];
+    $files = $processings['document_generation_and_file_storage'];
+    if (!str_contains(implode(' ', $minutes['data_sources']), 'SprechstundenprotokollService')
+        || !str_contains(implode(' ', $minutes['data_categories']), 'wichtiger Ereignisse')
+        || !str_contains(implode(' ', $files['special_safeguards']), 'Sprechstundenbericht'))
+    {
+        throw new RuntimeException('Herkunft, Umfang und Ausgabe des Sprechstundenberichts fehlen.');
+    }
+
     $registration = new RegisterProcessingMetadataProvidersEvent();
     $listener = new BrTopProcessingMetadataProviderListener($provider);
     $listener->handle(new Event());

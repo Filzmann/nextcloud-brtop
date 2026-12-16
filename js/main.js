@@ -6,6 +6,7 @@
     let editingTopId = null;
     let capabilities = {};
     let documentOverlayTrigger = null;
+    let protocolOpening = null;
 
     const { request: api } = window.BRTop.api;
     const {
@@ -77,8 +78,12 @@
         byId('state').innerHTML = sessionTableHtml(meetings);
     }
 
-    async function loadState() {
+    async function loadState(isCurrent = () => true) {
         const data = await meetingRepository.state();
+        if (!isCurrent()) {
+            return;
+        }
+
         meetings = data.meetings;
         currentSettings = data.settings || {};
         capabilities = data.capabilities || {};
@@ -97,6 +102,7 @@
     }
 
     function openMeetingDetail(id) {
+        protocolOpening = null;
         selectedMeetingId = String(id);
         renderMeetingDetail();
         topForm.hide();
@@ -121,6 +127,10 @@
     }
 
     async function openProtocolEditor() {
+        if (protocolOpening !== null || byId('meeting-detail-view').hidden) {
+            return;
+        }
+
         const meeting = currentMeeting();
         const meetingId = meeting ? String(meeting.id) : null;
         const needsPrepare = Boolean(
@@ -132,20 +142,31 @@
         );
 
         if (needsPrepare) {
+            const opening = { meetingId };
+            protocolOpening = opening;
+            const isCurrent = () => protocolOpening === opening
+                && selectedMeetingId === opening.meetingId
+                && !byId('meeting-detail-view').hidden;
+
             try {
                 await meetingRepository.prepareProtocol(meetingId);
-            } catch (e) {
-                showError(e, translate('brtop', translate('brtop', 'Protokoll konnte nicht vorbereitet werden.')));
-                return;
-            }
+                if (!isCurrent()) {
+                    return;
+                }
 
-            const stillCurrent = () => String(selectedMeetingId) === meetingId && byId('meeting-detail-view').hidden === false;
-            if (!stillCurrent()) {
+                await loadState(isCurrent);
+                if (!isCurrent()) {
+                    return;
+                }
+            } catch (e) {
+                if (isCurrent()) {
+                    showError(e, translate('brtop', translate('brtop', 'Protokoll konnte nicht vorbereitet werden.')));
+                }
                 return;
-            }
-            await loadState();
-            if (!stillCurrent()) {
-                return;
+            } finally {
+                if (protocolOpening === opening) {
+                    protocolOpening = null;
+                }
             }
         }
 
@@ -255,6 +276,7 @@
     });
 
     byId('back-to-sessions').addEventListener('click', () => {
+        protocolOpening = null;
         viewRouter.show('sessions-view');
     });
 
@@ -274,6 +296,7 @@
     byId('review-absences').addEventListener('click', async () => {
         try {
             await absenceReview.load(selectedMeetingId);
+            protocolOpening = null;
             viewRouter.show('absence-view');
         } catch (e) {
             showError(e, translate('brtop', translate('brtop', 'Verhinderungen konnten nicht geladen werden.')));

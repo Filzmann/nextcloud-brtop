@@ -61,6 +61,7 @@
 
     function createController({ byId, repository, getMeetingId, loadState, render }) {
         let lastAddedProtocolBlockId = null;
+        const pendingSaves = new WeakMap();
 
         function afterRender() {
             const editor = byId('protocol-editor');
@@ -80,31 +81,51 @@
             }
         }
 
-        async function saveBlock(textarea) {
-            if (textarea.dataset.lastSaved === textarea.value && textarea.dataset.dirty !== '1') {
-                return;
+        function needsSave(textarea) {
+            return textarea.dataset.dirty === '1' || textarea.dataset.lastSaved !== textarea.value;
+        }
+
+        function saveBlock(textarea) {
+            if (pendingSaves.has(textarea)) {
+                return pendingSaves.get(textarea);
             }
 
             const meetingId = getMeetingId();
+            const saving = writeBlockChanges(textarea, meetingId).finally(() => pendingSaves.delete(textarea));
+            pendingSaves.set(textarea, saving);
+            return saving;
+        }
+
+        async function writeBlockChanges(textarea, meetingId) {
             const topId = textarea.dataset.topId;
             const blockId = textarea.dataset.blockId;
             const status = textarea.closest('.brtop-protocol-block-row').querySelector('.brtop-block-status');
 
-            status.textContent = 'Speichert...';
+            while (needsSave(textarea)) {
+                const content = textarea.value;
+                status.textContent = 'Speichert...';
+                try {
+                    await repository.saveProtocolBlock(meetingId, topId, blockId, content);
+                } catch (error) {
+                    status.textContent = translate('brtop', translate('brtop', 'Fehler beim Speichern'));
+                    throw error;
+                }
 
-            await repository.saveProtocolBlock(meetingId, topId, blockId, textarea.value);
-
-            textarea.dataset.lastSaved = textarea.value;
-            textarea.dataset.dirty = '0';
-            status.textContent = translate('brtop', translate('brtop', 'Gespeichert'));
+                textarea.dataset.lastSaved = content;
+                textarea.dataset.dirty = textarea.value === content ? '0' : '1';
+                if (textarea.dataset.dirty === '0') {
+                    status.textContent = translate('brtop', translate('brtop', 'Gespeichert'));
+                }
+            }
         }
 
         async function saveDirty() {
-            const blocks = Array.from(byId('protocol-editor').querySelectorAll('textarea[data-action="protocol-block-content"]'))
-                .filter(textarea => textarea.dataset.dirty === '1' || textarea.dataset.lastSaved !== textarea.value);
+            const blocks = Array.from(byId('protocol-editor').querySelectorAll('textarea[data-action="protocol-block-content"]'));
 
-            for (const textarea of blocks) {
+            let textarea = blocks.find(block => pendingSaves.has(block) || needsSave(block));
+            while (textarea) {
                 await saveBlock(textarea);
+                textarea = blocks.find(block => pendingSaves.has(block) || needsSave(block));
             }
         }
 
@@ -152,8 +173,6 @@
                 }
 
                 saveBlock(textarea).catch((e) => {
-                    const status = textarea.closest('.brtop-protocol-block-row').querySelector('.brtop-block-status');
-                    status.textContent = translate('brtop', translate('brtop', 'Fehler beim Speichern'));
                     showError(e, translate('brtop', translate('brtop', 'Protokollblock konnte nicht gespeichert werden.')));
                 });
             }, true);

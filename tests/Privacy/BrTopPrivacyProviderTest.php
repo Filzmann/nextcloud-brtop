@@ -30,7 +30,7 @@ namespace {
     $repository->records = [
         ['kind'=>'membership','id'=>1,'legislature_id'=>4,'display_name'=>'Test Mitglied','email'=>'mitglied@example.invalid','gender'=>'divers','member_role'=>'regular','list_rank'=>2,'active'=>true,'foreign_uid'=>'other-person'],
         ['kind'=>'invitation','id'=>2,'meeting_date'=>'2026-08-25','meeting_type'=>'regular','invitation_type'=>'initial','absence_reason'=>'verhindert','absence_excused'=>'bestaetigt','replacement_for_uid'=>'other-person','title'=>'Vertraulicher Sitzungstitel'],
-        ['kind'=>'meeting','id'=>3,'meeting_date'=>'2026-08-25','meeting_type'=>'regular','status'=>'draft','invitation_status'=>'created','title'=>'Personalfall Beispiel','location'=>'Geheimer Raum'],
+        ['kind'=>'meeting','id'=>3,'meeting_date'=>'2026-08-25','meeting_type'=>'regular','status'=>'draft','invitation_status'=>'created','title'=>'Personalfall Beispiel','location'=>'Geheimer Raum','protocol_blocks'=>[['block_type'=>'consultation_heading','content'=>'Vertraulicher Name'],['block_type'=>'text','content'=>'Vertraulicher Kurztext']]],
         ['kind'=>'document','id'=>4,'document_type'=>'protocol_odt','created_at'=>'2026-08-25','file_path'=>'BR-Sitzungen/Personalfall/Protokoll.odt','content'=>'Vertraulicher Dateiinhalt'],
         ['kind'=>'activity','id'=>5,'activity'=>'absence_review','occurred_at'=>'2026-08-24','affected_uid'=>'other-person','protocol_content'=>'Nicht ausgeben'],
         ['kind'=>'activity','id'=>5,'activity'=>'invitation_snapshot','occurred_at'=>'2026-08-23'],
@@ -57,13 +57,13 @@ namespace {
     foreach (['Test Mitglied','mitglied@example.invalid','25.08.2026','Reguläre BR-Sitzung','Protokolldokument','Abwesenheitsprüfung','Admin-Vollzugriff','BR-Datenschutzberechtigung','Freigebendes BR-Mitglied','Widerrufendes BR-Mitglied','App-lokale Freigabesteuerung in BRTop'] as $expected) {
         if (!str_contains($json, $expected)) throw new RuntimeException("Erforderliche BRTop-Metadaten fehlen: {$expected}");
     }
-    foreach (['other-person','other-admin','Vertraulicher Sitzungstitel','Personalfall Beispiel','Geheimer Raum','BR-Sitzungen/','Vertraulicher Dateiinhalt','Nicht ausgeben'] as $forbidden) {
+    foreach (['other-person','other-admin','Vertraulicher Sitzungstitel','Personalfall Beispiel','Geheimer Raum','BR-Sitzungen/','Vertraulicher Dateiinhalt','Nicht ausgeben','Vertraulicher Name','Vertraulicher Kurztext'] as $forbidden) {
         if (str_contains($json, $forbidden)) throw new RuntimeException("BRTop-Auskunft verrät ausgeschlossene Inhalte: {$forbidden}");
     }
     $references = array_map(static fn($entry): string => $entry->reference(), $page->entries());
     if (count($references) !== count(array_unique($references))) throw new RuntimeException('BRTop erzeugt kollidierende fachliche Referenzen für verschiedene Auditquellen.');
     $restrictionText = implode(' ', $page->restrictions());
-    foreach (['Dateiinhalte', 'Dateipfade', 'TOP-', 'Protokoll'] as $expected) {
+    foreach (['Dateiinhalte', 'Dateipfade', 'TOP-', 'Protokoll', 'Sprechstunden'] as $expected) {
         if (!str_contains($restrictionText, $expected)) throw new RuntimeException("BRTop-Einschränkung benennt den Ausschluss nicht: {$expected}");
     }
 

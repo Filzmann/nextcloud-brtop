@@ -15,7 +15,7 @@ use OCP\IUserSession;
 
 /**
  * Dünne app-spezifische Subklasse des Kategorie-A-Moduls SuiteNavigation aus
- * flz_shared 0.5.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon
+ * flz_shared 0.6.0 (orgsuite-SuiteMenuCapability-Consumer-Regel Simon
  * 2026-12-01): Das Vendor-Modul implementiert die Fallback-Logik (eigener
  * Eintrag, wenn orgsuite nicht aktiv ist ODER menu_enabled === false ODER die
  * eigene App-ID in menu_apps der eigenen Suite fehlt); app-lokal bleiben nur
