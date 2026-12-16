@@ -17,6 +17,20 @@ Die wichtigsten Bedienschritte im Überblick:
 
 ![Bedienung mit synthetischen Demo-Daten](screenshots/bedienung.png)
 
+### Bericht aus den Sprechstunden
+
+Öffnen Sie ab dem Sitzungstag das Protokoll der geladenen regulären
+BR-Sitzung. Unter TOP 4 finden Sie für jede Sprechstunde seit der letzten
+geladenen regulären Sitzung das Datum und das BR-Mitglied. Die Kurztexte
+wichtiger Ereignisse können Sie im Protokoll bearbeiten. Fehlen wichtige
+Ereignisse, erscheint der Hinweis „Keine wichtigen Ereignisse“.
+
+Prüfen Sie vor der Weitergabe insbesondere die Namen in den Kurztexten.
+Die Änderungen bleiben im Protokoll und verändern das Sprechstundenbuch
+nicht. Bei erneutem Öffnen bleiben Ihre Änderungen erhalten. Ohne frühere
+geladene Sitzung oder Zugriff auf das Sprechstundenbuch erfolgt keine
+automatische Übernahme.
+
 ## Für Administratorinnen und Administratoren
 
 Die App wird in der App-Verwaltung von Nextcloud aktiviert und im eigenen

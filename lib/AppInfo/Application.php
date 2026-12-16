@@ -42,6 +42,7 @@ class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
+        $context->registerCapability(\OCA\BrTop\Capability\ProductFamilyCapability::class);
         $context->registerMiddleware(BrAccessMiddleware::class);
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, BrTopPrivacyProviderListener::class);

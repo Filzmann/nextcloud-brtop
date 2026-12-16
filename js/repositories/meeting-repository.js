@@ -29,6 +29,10 @@
             return this.post(`/api/meetings/${meetingId}/protocol`);
         }
 
+        prepareProtocol(meetingId) {
+            return this.post(`/api/meetings/${meetingId}/protocol/prepare`);
+        }
+
         addTop(meetingId, payload) {
             return this.post(`/api/meetings/${meetingId}/tops`, payload);
         }

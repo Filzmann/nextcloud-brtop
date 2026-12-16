@@ -14,12 +14,12 @@ use OCA\BrTop\View\UiComponents;
 
     <label>Einordnung</label>
     <select id="top-type">
-        <option value="personnel">2. Personelle Angelegenheiten</option>
+        <option value="personnel">3. Personelle Einzelmaßnahmen</option>
         <option value="protocol">1. Protokolle</option>
-        <option value="personnel_99"><?php p($l->t('2.1 Personelle Einzelmaßnahme nach')); ?> § 99 BetrVG</option>
-        <option value="personnel_100"><?php p($l->t('2.2 Vorläufige personelle Maßnahme nach')); ?> § 100 BetrVG</option>
-        <option value="personnel_102"><?php p($l->t('2.3 Anhörung zu Kündigung nach')); ?> § 102 BetrVG</option>
-        <option value="organisation">3. Arbeitsorganisatorisches</option>
+        <option value="personnel_99"><?php p($l->t('3.1 Personelle Einzelmaßnahme nach')); ?> § 99 BetrVG</option>
+        <option value="personnel_100"><?php p($l->t('3.2 Vorläufige personelle Maßnahme nach')); ?> § 100 BetrVG</option>
+        <option value="personnel_102"><?php p($l->t('3.3 Anhörung zu Kündigung nach')); ?> § 102 BetrVG</option>
+        <option value="organisation">2. Arbeitsorganisatorisches</option>
         <option value="consultation_report">4. Bericht aus den Sprechstunden</option>
         <option value="other">5. Weiterer TOP</option>
     </select>

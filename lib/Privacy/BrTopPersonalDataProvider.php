@@ -16,7 +16,7 @@ use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryI
 final class BrTopPersonalDataProvider implements PersonalDataProvider {
     private const CONTENT_RESTRICTIONS = [
         'Dateiinhalte und konkrete Dateipfade sind vorerst von der BRTop-Auskunft ausgeschlossen.',
-        'TOP-, Protokoll-, Beschluss- und Anhanginhalte werden wegen ihres vertraulichen Gremien- und Drittpersonenbezugs nicht ausgegeben.',
+        'TOP-, Protokoll-, Beschluss- und Anhanginhalte einschließlich des Sprechstundenberichts werden wegen ihres vertraulichen Gremien- und Drittpersonenbezugs nicht ausgegeben.',
         'Nicht strukturiert per Nextcloud-UID zuordenbare Freitexterwähnungen können nicht automatisch ermittelt werden.',
     ];
 

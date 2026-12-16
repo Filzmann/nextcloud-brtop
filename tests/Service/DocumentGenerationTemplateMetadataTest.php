@@ -49,7 +49,10 @@ $content = new class extends DocumentContentService {
     public function invitationEmail(array|Meeting $meeting, array $tops, array $recipients = []): string { return 'E-Mail'; }
     public function invitationMarkdown(string $subject, string $email): string { return 'Markdown'; }
     public function invitationRecipientList(array $recipients): string { return 'Liste'; }
-    public function renderProtocol(array|Meeting $meeting, array $tops): array { return $this->doc('protocol_markdown', 5, 'Protokoll'); }
+    public function renderProtocol(array|Meeting $meeting, array $tops): array
+    {
+        return $this->doc('protocol_markdown', 5, $tops[0]['protocol_blocks'][0]['content'] ?? '');
+    }
     public function protocolTemplate(array|Meeting $meeting, array $tops): string { return 'Protokoll'; }
     public function renderResolution(array|Meeting $meeting, array|\OCA\BrTop\Model\AgendaItem $top, int $resolutionIndex = 1): array { return $this->doc('resolution_markdown', 6, 'Beschluss'); }
     public function resolutionDocument(array|Meeting $meeting, array|\OCA\BrTop\Model\AgendaItem $top, int $resolutionIndex = 1): string { return 'Beschluss'; }
@@ -71,7 +74,12 @@ $meetings = new class extends MeetingRepository {
 };
 $blocks = new class extends ProtocolBlockStore {
     public function __construct() {}
-    public function groupedForMeeting(int $meetingId): array { return []; }
+    public array $data = [];
+
+    public function groupedForMeeting(int $meetingId): array
+    {
+        return $this->data;
+    }
 };
 $logger = new class extends BrtopLogger {
     public function __construct() {}
@@ -89,6 +97,16 @@ $settings = new class extends BrtopSettingsService {
     public function documentOrganization(): array { return ['councilName' => 'BR', 'councilAddress' => 'Adresse', 'issuePlace' => 'Ort']; }
 };
 
+$preparation = new class($blocks) extends \OCA\BrTop\Service\ProtocolPreparationService
+{
+    public function __construct(private ProtocolBlockStore $blocks) {}
+
+    public function prepare(int $meetingId, string $uid): int
+    {
+        $this->blocks->data[9][] = new \OCA\BrTop\Model\ProtocolBlock(['content' => 'Wichtiger Eintrag']);
+        return 1;
+    }
+};
 $service = new DocumentGenerationService(
     $agenda,
     $snapshots,
@@ -100,11 +118,18 @@ $service = new DocumentGenerationService(
     $logger,
     $odt,
     $templates,
-    $settings
+    $settings,
+    $preparation
 );
 $meeting = new Meeting(['id' => 2, 'meeting_date' => '2026-10-27', 'title' => 'Test']);
 $service->generateInvitation('test-user', $meeting);
+assertSameValue([], $blocks->data, 'Ladung darf keine Protokolleinträge vorbereiten.');
 $service->generateProtocol('test-user', $meeting);
+assertSameValue(
+    'Wichtiger Eintrag',
+    $files->writes['BR-Sitzungen/Test/02_Protokollvorlage.md'],
+    'Auch beim direkten Export muss der Bericht vor dem Rendern verfügbar sein.'
+);
 $service->generateResolutions('test-user', $meeting);
 
 $byType = [];

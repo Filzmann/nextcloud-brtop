@@ -19,6 +19,7 @@ use OCA\BrTop\Service\MeetingAbsenceService;
 use OCA\BrTop\Service\MeetingStateService;
 use OCA\BrTop\Service\LegislatureService;
 use OCA\BrTop\Service\ProtocolBlockService;
+use OCA\BrTop\Service\ProtocolPreparationService;
 use OCA\BrTop\Service\BrPermissionService;
 use OCA\BrTop\Vendor\Filzmann\Shared\Controller\ApiResponder;
 use OCP\AppFramework\Controller;
@@ -41,6 +42,7 @@ class ApiController extends Controller {
         private MeetingService $meetingService,
         private DemoDataService $demoDataService,
         private ProtocolBlockService $protocolBlockService,
+        private ProtocolPreparationService $protocolPreparationService,
         private LegislatureService $legislatureService,
         private MeetingAbsenceService $meetingAbsenceService,
         private BrAccessService $accessService,
@@ -76,7 +78,7 @@ class ApiController extends Controller {
                 'canManageLegislature' => $this->accessService->can($uid, BrPermissionService::LEGISLATURE_MANAGE),
                 'canConfirmAbsence' => $this->accessService->can($uid, BrPermissionService::ABSENCE_CONFIRM),
             ],
-            'notice' => 'Standardstruktur: 1 Protokolle, 2 Personelle Angelegenheiten (§99/§100/§102), 3 Arbeitsorganisatorisches, 4 Sprechstundenbericht. Einladung zusammengefasst, Protokoll und Beschlüsse getrennt.'
+            'notice' => 'Standardstruktur: 1 Protokolle, 2 Arbeitsorganisatorisches, 3 Personelle Einzelmaßnahmen (§99/§100/§102), 4 Bericht aus den Sprechstunden. Einladung zusammengefasst, Protokoll und Beschlüsse getrennt.'
         ]);
     }
 
@@ -351,7 +353,16 @@ class ApiController extends Controller {
 
         try {
             $block = $this->protocolBlockService->addBlock($meetingId, $topId, $blockType, $content);
-        } catch (\OutOfBoundsException $e) {
+        }
+        catch (\InvalidArgumentException $e)
+        {
+            return new DataResponse([
+                'ok' => false,
+                'message' => $this->t($e->getMessage()),
+            ], Http::STATUS_BAD_REQUEST);
+        }
+        catch (\OutOfBoundsException $e)
+        {
             return new DataResponse([
                 'ok' => false,
                 'message' => $this->t($e->getMessage()),
@@ -405,6 +416,25 @@ class ApiController extends Controller {
                 $this->partialDocumentData($e)
             );
         }
+    }
+
+    #[NoAdminRequired]
+    public function prepareProtocol(int $meetingId): DataResponse {
+        return $this->responder->respond(
+            function () use ($meetingId): array {
+                $this->assertMeetingOwner($meetingId);
+                $imported = $this->protocolPreparationService->prepare($meetingId, $this->uid());
+
+                return [
+                    'ok' => true,
+                    'imported' => $imported,
+                ];
+            },
+            [$this->logger, 'error'],
+            'prepare_protocol',
+            ['meeting_id' => $meetingId],
+            $this->t('Das Protokoll konnte nicht vorbereitet werden. Details stehen im Nextcloud-Log.')
+        );
     }
 
     #[NoAdminRequired]

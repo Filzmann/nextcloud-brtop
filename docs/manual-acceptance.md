@@ -61,6 +61,7 @@ Begründung verpflichtend.
 | C3 | Ladungssnapshot | Eine Einladung erzeugen, danach die synthetische Gremienbesetzung ändern und die bestehende Einladung erneut prüfen. | Die bereits erzeugte Ladung behält ihren ursprünglichen Empfänger-Snapshot. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | C4 | Getrennte Personalfälle | Einladung und Protokoll für die Testfälle nach § 99, § 100 und § 102 erzeugen. | Die Einladung darf kompakt zusammenfassen; im Protokoll bleiben die Fälle getrennt aufgeführt. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 | C5 | Protokollbearbeitung | Mehrere Protokollblöcke bearbeiten, speichern, neu laden und einen Fehlerfall durch ungültige Eingabe auslösen. | Gespeicherte Inhalte bleiben erhalten; Fehler werden verständlich angezeigt und überschreiben keinen gültigen Stand. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
+| C6 | Sprechstundenbericht | Zwei reguläre BR-Sitzungen mit Ladung und variablem TOP anlegen. Zwischen den Terminen zwei Sprechstunden mit und ohne wichtige Einträge erfassen. Am zweiten Sitzungstag das Protokoll öffnen, einen Kurztext ändern, erneut öffnen und als Markdown und ODT erzeugen. | Unter TOP 4 erscheint je Termin eine Überschrift mit Datum und BR-Mitglied. Nur wichtige Kurztexte und der Hinweis „Keine wichtigen Ereignisse“ erscheinen. Eigene Änderungen und variable TOPs bleiben erhalten. Ladung und Mail enthalten keine Berichtsdetails. | [ ] erfolgreich [ ] nicht erfolgreich [ ] nicht geprüft | |
 
 ## D. Dokumente und Abgrenzung des Entwicklungsstands
 

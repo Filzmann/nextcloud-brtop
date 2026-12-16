@@ -35,6 +35,26 @@ Die ODT-Prüfung validiert die Archivstruktur und erlaubte Platzhalter. Eine
 vollständige Browser-, DDEV- oder echte Nextcloud-Runtime-Abnahme der
 Dokumentkonfiguration ist mit diesem Stand noch nicht durchgeführt.
 
+## Sprechstunden im Protokoll
+
+Neue Standardladungen für reguläre BR-Sitzungen beginnen mit **Protokolle**,
+**Arbeitsorganisatorisches**, **Personelle Einzelmaßnahmen** und **Bericht aus
+den Sprechstunden**. Ladung und Protokoll verwenden dieselbe Tagesordnung,
+einschließlich der ergänzten variablen TOPs. Eigene Vorlagen und bestehende
+Tagesordnungen bleiben erhalten.
+
+Ab dem Sitzungstag übernimmt BRTop beim Bearbeiten oder Erzeugen des Protokolls
+einmalig die Sprechstunden nach der letzten geladenen regulären BR-Sitzung bis
+einschließlich des aktuellen Sitzungstags. Dafür braucht es einen vorhandenen
+Berichts-TOP, eine erstellte Ladung und Zugriff auf das BR-Sprechstundenbuch.
+Ohne vorangegangene geladene Sitzung erfolgt keine automatische Übernahme.
+
+Jede Sprechstunde erhält eine Überschrift mit Datum und BR-Mitglied. Darunter
+stehen die bearbeitbaren Kurztexte wichtiger Ereignisse oder „Keine wichtigen
+Ereignisse“. Nachträgliche Änderungen im Sprechstundenbuch überschreiben
+das Protokoll nicht. Diese Inhalte erscheinen nur im Protokoll, auch beim
+Export als Markdown und ODT. Ladung und E-Mail-Entwurf enthalten den TOP-Titel.
+
 ## Installation
 
 Nextcloud-Root, Runtimebenutzer, `apps_paths` und CLI-PHP werden aus der realen

@@ -7,8 +7,8 @@
     "packages": {
         "php": {
             "name": "filzmann/shared-runtime",
-            "version": "0.5.0",
-            "sha256": "d0acdc078f9c6bf3113071ff530e1fe0b6ed864596fe65ad0c27130fdf21bdb9"
+            "version": "0.6.0",
+            "sha256": "40c43ef207838e04197bfe3c17642c3d279ce043d8741b4ff1369ab6efcacf27"
         },
         "browser": {
             "name": "@filzmann/shared-browser",

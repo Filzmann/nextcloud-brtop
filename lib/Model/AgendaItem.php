@@ -84,10 +84,10 @@ class AgendaItem {
 
         return match ($this->type) {
             'protocol', 'protokolle' => '1.' . $this->position,
-            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => '2.1.' . $this->position,
-            'personnel_100' => '2.2.' . $this->position,
-            'personnel_102', 'kuendigung', 'pe_kuendigung' => '2.3.' . $this->position,
-            'organisation' => '3.' . $this->position,
+            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => '3.1.' . $this->position,
+            'personnel_100' => '3.2.' . $this->position,
+            'personnel_102', 'kuendigung', 'pe_kuendigung' => '3.3.' . $this->position,
+            'organisation' => '2.' . $this->position,
             'consultation_report', 'sprechstunden' => '4.' . $this->position,
             default => '5.' . $this->position,
         };
@@ -96,7 +96,7 @@ class AgendaItem {
     public function typeLabel(): string {
         return match ($this->type) {
             'protocol', 'protokolle' => 'Protokolle',
-            'personnel' => $this->t('Personelle Angelegenheiten'),
+            'personnel' => $this->t('Personelle Einzelmaßnahmen'),
             'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => $this->t('Personelle Einzelmaßnahme nach § 99 BetrVG'),
             'personnel_100' => $this->t('Vorläufige personelle Maßnahme nach § 100 BetrVG'),
             'personnel_102', 'kuendigung', 'pe_kuendigung' => $this->t('Anhörung zu Kündigung nach § 102 BetrVG'),

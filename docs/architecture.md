@@ -23,6 +23,36 @@ Retention-Policies und zweckgebundene Sperren.
 - Dokumente werden aus den kanonischen Sitzungs- und TOP-Daten abgeleitet;
   erzeugte Dateien bilden keine zweite Fachwahrheit.
 
+## Sprechstundenbericht
+
+Das BR-Sprechstundenbuch ist die Quelle der Sprechstunden und ihrer
+Wichtig-Markierung. Die Planung legt ausschließlich die TOPs der gewählten
+Vorlage an. Beim Vorbereiten des Protokolls und vor dessen direktem Export
+prüft BRTop das Sitzungsbearbeitungsrecht und sperrt die Sitzungszeile in
+einer Transaktion. Nur geladene reguläre Sitzungen mit vorhandenem
+Berichts-TOP auf der obersten Ebene sind ab dem Sitzungstag zulässig.
+Das Intervall beginnt nach dem letzten früheren geladenen regulären
+Sitzungstag und endet einschließlich des aktuellen Sitzungstags. Als
+Stichtag zählt die letzte reguläre BR-Sitzung (`regular_br`) mit erstellter
+Ladung (`invitation_status = created`) und Sitzungsstatus `draft` oder
+`planned`. Ein abgeschlossenes Protokoll ist dafür keine Voraussetzung.
+Ohne Vorgänger wird kein Zeitraum abgefragt.
+
+Der optionale V1-Dienst `SprechstundenprotokollService` prüft die Sitzung
+des anfragenden BR-Mitglieds. Der Gateway prüft zuvor die App-Freigabe
+für dieses Konto. Pro Termin werden Datum und Nextcloud-Anzeigename
+(ersatzweise UID) als `consultation_heading` sowie wichtige Kurztexte oder
+der Leerhinweis als editierbare Textblöcke übernommen. Es gibt keine
+Übernahme von Akten, Anhängen oder übrigen Einträgen.
+
+Die erste Überschrift kennzeichnet eine vollständig übernommene Vorlage.
+Schreibfehler rollen die Übernahme zurück. Ohne Daten bleibt ein späterer
+Versuch möglich. Vorhandene Texte bleiben erhalten. Für die eigene Kopie
+gelten Zugriff, Auskunft und Aufbewahrung des Protokolls. Auch ein Rückbau
+der Anbindung löscht diese Texte oder bereits erzeugte Dokumente nicht.
+Die Verarbeitung betrifft `meeting_agenda_and_protocol_management` und
+`document_generation_and_file_storage` im app-eigenen Datenschutzkatalog.
+
 ## App-lokales Browserbundle
 
 Die zustandslosen Browserbausteine `ApiClient`, `Model`, `Repository`,

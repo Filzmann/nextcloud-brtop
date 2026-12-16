@@ -9,6 +9,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 class MeetingRepository {
+    public const PROTOCOL_STATUSES = ['draft', 'planned'];
+
     public function __construct(
         private IDBConnection $db
     ) {
@@ -62,6 +64,35 @@ class MeetingRepository {
             ->where($qb->expr()->eq('id', $qb->createNamedParameter($meetingId, IQueryBuilder::PARAM_INT)));
         $meeting = $qb->executeQuery()->fetch();
         return $meeting === false ? null : $meeting;
+    }
+
+    /** Innerhalb der Protokoll-Transaktion vor der ersten Blockabfrage aufrufen. */
+    public function lockForProtocol(int $meetingId): ?array
+    {
+        $qb = $this->db->getQueryBuilder();
+        $row = $qb->select('meeting_type', 'meeting_date', 'invitation_status', 'status')
+            ->from('brtop_meetings')
+            ->where($qb->expr()->eq('id', $qb->createNamedParameter($meetingId, IQueryBuilder::PARAM_INT)))
+            ->forUpdate()
+            ->executeQuery()
+            ->fetch();
+        return $row === false ? null : $row;
+    }
+
+    public function previousInvitedRegularDate(string $before): ?string
+    {
+        $qb = $this->db->getQueryBuilder();
+        $date = $qb->select('meeting_date')
+            ->from('brtop_meetings')
+            ->where($qb->expr()->eq('meeting_type', $qb->createNamedParameter('regular_br')))
+            ->andWhere($qb->expr()->eq('invitation_status', $qb->createNamedParameter('created')))
+            ->andWhere($qb->expr()->in('status', $qb->createNamedParameter(self::PROTOCOL_STATUSES, IQueryBuilder::PARAM_STR_ARRAY)))
+            ->andWhere($qb->expr()->lt('meeting_date', $qb->createNamedParameter($before)))
+            ->orderBy('meeting_date', 'DESC')
+            ->setMaxResults(1)
+            ->executeQuery()
+            ->fetchOne();
+        return $date === false ? null : (string)$date;
     }
 
     public function bindLegislature(int $meetingId, int $legislatureId): void {

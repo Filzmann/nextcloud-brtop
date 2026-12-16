@@ -56,6 +56,7 @@ namespace {
         'addProtocolBlock',
         'updateProtocolBlock',
         'generateInvitation',
+        'prepareProtocol',
         'generateProtocol',
         'generateResolutions',
     ];

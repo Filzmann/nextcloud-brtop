@@ -23,6 +23,7 @@ return [
         ['name' => 'api#updateProtocolBlock', 'url' => '/api/meetings/{meetingId}/tops/{topId}/protocol-blocks/{blockId}', 'verb' => 'POST'],
 
         ['name' => 'api#generateInvitation', 'url' => '/api/meetings/{meetingId}/invitation', 'verb' => 'POST'],
+        ['name' => 'api#prepareProtocol', 'url' => '/api/meetings/{meetingId}/protocol/prepare', 'verb' => 'POST'],
         ['name' => 'api#generateProtocol', 'url' => '/api/meetings/{meetingId}/protocol', 'verb' => 'POST'],
         ['name' => 'api#generateResolutions', 'url' => '/api/meetings/{meetingId}/resolutions', 'verb' => 'POST'],
 

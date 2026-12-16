@@ -45,11 +45,13 @@ jobs:
           repository: Filzmann/nextcloud-flz-permission-matrix
           ref: c88751dd5f392ab0f6bdb15b45e66fcda2069ca9
           path: flz_permission_matrix
+      # Bis feat/sprechstundenprotokoll-templates-between-docs nach main gemergt ist:
+      # der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) lebt auf diesem Branch.
       - name: brsprechstundenbuch für Sprechstundenbericht-Vertrag-Tests auschecken
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-brsprechstundenbuch
-          ref: main
+          ref: feat/sprechstundenprotokoll-templates-between-docs
           path: brsprechstundenbuch
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
@@ -102,11 +104,13 @@ jobs:
           repository: Filzmann/nextcloud-flz-permission-matrix
           ref: c88751dd5f392ab0f6bdb15b45e66fcda2069ca9
           path: flz_permission_matrix
+      # Bis feat/sprechstundenprotokoll-templates-between-docs nach main gemergt ist:
+      # der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) lebt auf diesem Branch.
       - name: brsprechstundenbuch für Sprechstundenbericht-Vertrag-Tests auschecken
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-brsprechstundenbuch
-          ref: main
+          ref: feat/sprechstundenprotokoll-templates-between-docs
           path: brsprechstundenbuch
       - name: Node.js einrichten
         uses: actions/setup-node@v6
@@ -124,3 +128,10 @@ jobs:
             --check-coverage \
             --lines=67.77 \
             node tests/run-js.mjs
+
+  store-review:
+    name: Store-Review Dry-Run
+    uses: Filzmann/br-nextcloud-apps/.github/workflows/app-store-review.yml@main
+    with:
+      app-id: 'brtop'
+      app-path: 'brtop'

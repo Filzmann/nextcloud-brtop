@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\Service;
 
+use OCA\BrTop\Vendor\Filzmann\Shared\Service\BrRoleGroupDetector;
 use OCA\BrTop\Vendor\Filzmann\Shared\Service\GroupProvisioningService;
 
 class BrGroupsService {
@@ -17,6 +18,7 @@ class BrGroupsService {
         private GroupProvisioningService $groups,
         private BrRoleGateway $roles,
         private BrtopSettingsService $legacySettings,
+        private ?BrRoleGroupDetector $roleGroupDetector = null,
     ) {
     }
 
@@ -31,7 +33,16 @@ class BrGroupsService {
             ];
         }
 
-        return ['member' => $this->legacySettings->legacyMemberGroupName()] + self::DEFAULT_GROUPS;
+        // Fallback ohne Vertrags-Snapshot: vorhandene passende Gruppen erkennen
+        // (statt Duplikate anzulegen), sonst Legacy-Mitgliedergruppe, sonst Defaults.
+        $detected = $this->roleGroupDetector?->detect() ?? [];
+        $legacy = $this->legacySettings->legacyMemberGroupName();
+
+        return [
+            'member' => $detected['member'] ?? ($legacy !== '' ? $legacy : self::DEFAULT_GROUPS['member']),
+            'chair' => $detected['chair'] ?? self::DEFAULT_GROUPS['chair'],
+            'deputy' => $detected['deputy'] ?? self::DEFAULT_GROUPS['deputy'],
+        ];
     }
 
     /** @return list<string> */

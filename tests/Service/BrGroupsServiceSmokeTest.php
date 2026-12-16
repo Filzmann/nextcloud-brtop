@@ -19,6 +19,7 @@ namespace OCA\BrTop\Tests {
     use OCA\BrTop\Service\BrGroupsService;
     use OCA\BrTop\Service\BrRoleGateway;
     use OCA\BrTop\Service\BrtopSettingsService;
+    use OCA\BrTop\Vendor\Filzmann\Shared\Service\BrRoleGroupDetector;
     use OCA\BrTop\Vendor\Filzmann\Shared\Service\GroupProvisioningService;
     use OCA\FlzPermissionMatrix\PublicApi\V1\BrRoleSnapshot;
     use OCP\IConfig;
@@ -28,17 +29,19 @@ namespace OCA\BrTop\Tests {
         return new class($membersByGroup) implements IGroupManager {
             public array $groups = [];
             public function __construct(array $membersByGroup) {
-                foreach ($membersByGroup as $groupId => $uids) $this->groups[$groupId] = $this->group($uids);
+                foreach ($membersByGroup as $groupId => $uids) $this->groups[$groupId] = $this->group($groupId, $uids);
             }
             public function groupExists($gid): bool { return isset($this->groups[$gid]); }
             public function get($gid): ?object { return $this->groups[$gid] ?? null; }
-            public function createGroup($gid): object { return $this->groups[$gid] = $this->group([]); }
-            private function group(array $uids): object {
+            public function createGroup($gid): object { return $this->groups[$gid] = $this->group($gid, []); }
+            public function search($search = '', $limit = null, $offset = null): array { return array_values($this->groups); }
+            private function group(string $gid, array $uids): object {
                 $users = array_map(static fn(string $uid): object => new class($uid) {
                     public function __construct(public string $uid) {}
                 }, $uids);
-                return new class($users) {
-                    public function __construct(private array $users) {}
+                return new class($gid, $users) {
+                    public function __construct(private string $gid, private array $users) {}
+                    public function getGID(): string { return $this->gid; }
                     public function getUsers(): array { return $this->users; }
                     public function inGroup(object $user): bool {
                         foreach ($this->users as $candidate) if ($candidate->uid === $user->uid) return true;
@@ -84,6 +87,15 @@ namespace OCA\BrTop\Tests {
     $fallbackService = new BrGroupsService(new GroupProvisioningService($fallbackGroups), $gateway(null), $legacySettings('BR Custom'));
     assertSameValue(['BR Custom', 'Betriebsrat-Vorsitzende', 'Betriebsrat-Stellvertreter'], array_values($fallbackService->requiredGroups()), 'Without a provider the legacy member group and default role groups must be used.');
     assertSameValue(['Betriebsrat-Stellvertreter'], $fallbackService->ensureRequiredGroups(), 'The fallback should create only missing role groups around the legacy member group.');
+
+    // Detection: vorhandene passende Gruppen gewinnen vor Legacy/Default und
+    // es werden keine Duplikate angelegt.
+    $detectGroups = $newGroupManager(['BR-Mitglieder' => ['a'], 'BR-Vorsitzende' => ['a'], 'ASN-C' => []]);
+    $detector = new BrRoleGroupDetector($detectGroups);
+    $detectService = new BrGroupsService(new GroupProvisioningService($detectGroups), $gateway(null), $legacySettings('BR Custom'), $detector);
+    assertSameValue(['BR-Mitglieder', 'BR-Vorsitzende', 'Betriebsrat-Stellvertreter'], array_values($detectService->requiredGroups()), 'Detected existing groups must win over legacy member group and defaults.');
+    assertSameValue(['Betriebsrat-Stellvertreter'], $detectService->ensureRequiredGroups(), 'Detection must prevent duplicate group creation; only the missing deputy group is created.');
+    assertSameValue([], $detectService->ensureRequiredGroups(), 'Ensuring groups must stay idempotent.');
 
     echo 'BrGroupsService smoke tests passed' . PHP_EOL;
 }

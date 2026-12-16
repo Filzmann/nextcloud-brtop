@@ -49,6 +49,7 @@ namespace OCA\BrTop\Tests {
         'addProtocolBlock' => BrPermissionService::SESSION_MANAGE,
         'updateProtocolBlock' => BrPermissionService::SESSION_MANAGE,
         'generateInvitation' => BrPermissionService::DOCUMENT_GENERATE,
+        'prepareProtocol' => BrPermissionService::SESSION_MANAGE,
         'generateProtocol' => BrPermissionService::DOCUMENT_GENERATE,
         'generateResolutions' => BrPermissionService::DOCUMENT_GENERATE,
         'updateSettings' => BrPermissionService::SETTINGS_MANAGE,

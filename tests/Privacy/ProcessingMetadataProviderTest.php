@@ -9,7 +9,8 @@ namespace OCP\AppFramework {
 namespace OCP\AppFramework\Bootstrap {
     interface IBootContext {}
     interface IBootstrap {}
-    interface IRegistrationContext {}
+    interface IRegistrationContext {
+    public function registerCapability(string $capability): void;}
 }
 
 namespace OCP\EventDispatcher {
@@ -58,6 +59,16 @@ namespace {
         if (!str_contains($encodedCatalog, $contract)) {
             throw new RuntimeException('Der Processing-Katalog bildet die persönliche BR-Datenschutzberechtigung nicht vollständig ab: ' . $contract);
         }
+    }
+
+    $processings = array_column($catalog->toArray()['processings'], null, 'processing_id');
+    $minutes = $processings['meeting_agenda_and_protocol_management'];
+    $files = $processings['document_generation_and_file_storage'];
+    if (!str_contains(implode(' ', $minutes['data_sources']), 'SprechstundenprotokollService')
+        || !str_contains(implode(' ', $minutes['data_categories']), 'wichtiger Ereignisse')
+        || !str_contains(implode(' ', $files['special_safeguards']), 'Sprechstundenbericht'))
+    {
+        throw new RuntimeException('Herkunft, Umfang und Ausgabe des Sprechstundenberichts fehlen.');
     }
 
     $registration = new RegisterProcessingMetadataProvidersEvent();

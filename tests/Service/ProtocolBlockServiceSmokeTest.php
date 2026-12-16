@@ -50,6 +50,11 @@ $protocolBlockStore = new class extends ProtocolBlockStore {
         ]);
     }
 
+    public function findOneForMeeting(int $meetingId, int $topId, int $blockId): ?ProtocolBlock
+    {
+        return new ProtocolBlock(['block_type' => $blockId === 8 ? 'consultation_heading' : 'text']);
+    }
+
     public function updateContent(int $meetingId, int $topId, int $blockId, string $content): bool {
         return $this->updateResult;
     }
@@ -60,6 +65,18 @@ $service = new ProtocolBlockService($agendaService, $protocolBlockStore);
 $block = $service->addBlock(3, 7, 'unknown', 'Notiz');
 assertSameValue('text', $protocolBlockStore->lastBlockType, 'Unknown protocol block types should be normalized to text.');
 assertSameValue('Notiz', $block->content, 'Added protocol blocks should keep the submitted content.');
+
+assertThrows(
+    static fn() => $service->addBlock(3, 7, 'consultation_heading', 'Gefälschter Termin'),
+    \InvalidArgumentException::class,
+    'Der allgemeine Editor darf keine Herkunftsmarkierung setzen.'
+);
+assertSameValue('text', $protocolBlockStore->lastBlockType, 'Die Vorlage bleibt unverändert.');
+assertThrows(
+    static fn() => $service->updateBlockContent(3, 7, 8, 'Falsche Überschrift'),
+    \OutOfBoundsException::class,
+    'Die Überschrift ist kein editierbarer Textblock.'
+);
 
 $service->updateBlockContent(3, 7, 5, 'Aktualisierte Notiz');
 

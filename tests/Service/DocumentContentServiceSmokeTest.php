@@ -120,6 +120,48 @@ assertContainsString('2. Der Betriebsrat verweigert die Zustimmung.', $protocol,
 assertContainsString('**Beschluss:** 2 von 2', $resolution, 'Resolution document should accept Meeting and AgendaItem models.');
 assertContainsString('Der Betriebsrat verweigert die Zustimmung.', $resolution, 'Resolution document should use the requested resolution question.');
 
+$report = [
+    'type' => 'consultation_report',
+    'agenda_number' => '4',
+    'subject' => 'Bericht aus den Sprechstunden',
+    'agenda_item_kind' => 'report',
+    'protocol_blocks' => [
+        ['block_type' => 'consultation_heading', 'content' => '04.12.2026 – Mitglied A'],
+        ['block_type' => 'text', 'content' => "Beispiel ![Bild](https://example.invalid/x)
+# Fremdtitel <img>"],
+        ['block_type' => 'consultation_heading', 'content' => '05.12.2026 – Mitglied B'],
+        ['block_type' => 'text', 'content' => 'Keine wichtigen Ereignisse'],
+    ],
+];
+$markdown = $contentService->protocolTemplate($meeting, [$report]);
+assertContainsString('### 04.12.2026 – Mitglied A', $markdown, 'Protokoll braucht eine echte Unterüberschrift.');
+assertContainsString('### 05.12.2026 – Mitglied B', $markdown, 'Jede Sprechstunde erhält eine Unterüberschrift.');
+assertContainsString('Keine wichtigen Ereignisse', $markdown, 'Leere Sprechstunde muss sichtbar sein.');
+assertContainsString('Beispiel', $markdown, 'Wichtiger Kurztext muss erhalten bleiben.');
+$invitation = $contentService->invitationEmail($meeting, [$report]);
+foreach (['![Bild]', '# Fremdtitel', '<img>'] as $activeMarkup)
+{
+    if (str_contains($markdown, $activeMarkup) && !str_contains($markdown, '\\' . $activeMarkup))
+    {
+        throw new RuntimeException('Protokollvorlagen dürfen keine fremden Markdown-Elemente aktivieren.');
+    }
+}
+foreach (['Mitglied A', 'Beispiel', 'Keine wichtigen Ereignisse'] as $privateText)
+{
+    if (str_contains($invitation, $privateText))
+    {
+        throw new RuntimeException('Die Einladung darf keine Angaben aus dem Protokoll enthalten.');
+    }
+}
+
+$report['protocol_blocks'][0]['content'] = "04.12.2026 · [Name](https://example.invalid)\n# Fake";
+$escapedHeading = $contentService->protocolTemplate($meeting, [$report]);
+assertContainsString('### 04.12.2026 · \[Name]', $escapedHeading, 'Mitgliedsnamen dürfen keine externen Links erzeugen.');
+if (str_contains($escapedHeading, "\n# Fake"))
+{
+    throw new RuntimeException('Der Anzeigename darf keine weiteren Überschriften erzeugen.');
+}
+
 $missingQuestionsTop = new AgendaItem([
     'id' => 8,
     'meeting_id' => 3,

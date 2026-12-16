@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\Service;
 
+use OCA\BrTop\Model\AgendaItem;
 use OCP\IL10N;
 use RuntimeException;
 use ZipArchive;
@@ -96,20 +97,22 @@ class OdtTemplateRenderer {
         return $result;
     }
 
-    private function replaceOfficeText(string $contentXml, string $officeText): string {
+    private function replaceOfficeText(string $contentXml, string $officeText): string
+    {
         $pattern = '/<office:text\b[^>]*>.*?<\/office:text>/s';
 
-        if (!preg_match($pattern, $contentXml)) {
+        if (!preg_match($pattern, $contentXml, $matches, PREG_OFFSET_CAPTURE))
+        {
             throw new RuntimeException('office:text wurde in content.xml nicht gefunden.');
         }
 
-        return preg_replace($pattern, $officeText, $contentXml, 1);
+        // Freitext darf keine regulären Ersatzsequenzen wie $1 auslösen.
+        return substr_replace($contentXml, $officeText, $matches[0][1], strlen($matches[0][0]));
     }
 
-    private function buildProtocolOfficeText(array $meeting, array $tops): string {
+    private function buildProtocolOfficeText(array $meeting, array $tops): string
+    {
         $date = $this->formatGermanDate((string)($meeting['meeting_date'] ?? ''));
-
-        $groups = $this->groupTops($tops);
 
         $xml = [];
 
@@ -131,97 +134,7 @@ class OdtTemplateRenderer {
         $xml[] = $this->p($this->t('Anwesenheit und ordnungsgemäße Einladung zu den Tagesordnungspunkten werden festgestellt. Der Betriebsrat ist beschlussfähig.'), 'SmallTight');
         $xml[] = $this->emptyP();
 
-        $xml[] = $this->tocTable();
-        $xml[] = $this->emptyP();
-
-        $xml[] = $this->h('1. Protokolle', 1);
-        $this->appendSimpleTops($xml, $groups['protocol'], '1', $this->t('Keine Protokolle eingetragen.'));
-
-        $xml[] = $this->h('2. Personelle Angelegenheiten', 1);
-
-        $xml[] = $this->h('2.1 Personelle Einzelmaßnahmen nach § 99 BetrVG', 2);
-        if (count($groups['personnel_99']) === 0) {
-            $xml[] = $this->p($this->t('Keine personellen Einzelmaßnahmen nach § 99 BetrVG eingetragen.'), 'Text_20_body');
-        } else {
-            foreach ($groups['personnel_99'] as $index => $top) {
-                $n = $index + 1;
-
-                $xml[] = $this->h(
-                    '2.1.' . $n . '. ' . $this->subjectLabel($top, $this->t('Personelle Einzelmaßnahme')),
-                    3
-                );
-
-                $xml[] = $this->p($this->t('Person: ') . $this->personLabel($top), 'SmallTight');
-                $xml[] = $this->p($this->t('(Schreiben der GF vom {{GF_SCHREIBEN_VOM}}, empfangsbestätigt am {{EMPFANGSBESTAETIGT_AM}}).'), 'SmallTight');
-                $xml[] = $this->beschlusskasten($this->resolutionQuestion($top), 'BeschlusskastenPersonell99' . $n);
-                $xml[] = $this->p('Damit ist die Zustimmung verweigert / nicht verweigert. Es geht ein Schreiben / kein Schreiben an GF.', 'SmallTight');
-                $xml[] = $this->emptyP();
-            }
-        }
-
-        $xml[] = $this->h('2.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG', 2);
-        if (count($groups['personnel_100']) === 0) {
-            $xml[] = $this->p($this->t('Keine vorläufigen personellen Maßnahmen nach § 100 BetrVG eingetragen.'), 'Text_20_body');
-        } else {
-            foreach ($groups['personnel_100'] as $index => $top) {
-                $n = $index + 1;
-
-                $xml[] = $this->h(
-                    '2.2.' . $n . '. ' . $this->subjectLabel($top, $this->t('Vorläufige personelle Maßnahme')),
-                    3
-                );
-
-                $xml[] = $this->p($this->t('Person: ') . $this->personLabel($top), 'SmallTight');
-                $xml[] = $this->p($this->t('(Schreiben der GF vom {{GF_SCHREIBEN_VOM}}, empfangsbestätigt am {{EMPFANGSBESTAETIGT_AM}}).'), 'SmallTight');
-                $xml[] = $this->beschlusskasten($this->resolutionQuestion($top), 'BeschlusskastenPersonell100' . $n);
-                $xml[] = $this->p('Damit ist die Dringlichkeit bestritten / nicht bestritten. Es geht ein Schreiben / kein Schreiben an GF.', 'SmallTight');
-                $xml[] = $this->emptyP();
-            }
-        }
-
-        $xml[] = $this->h('2.3 Anhörungen zu Kündigungen nach § 102 BetrVG', 2);
-        if (count($groups['personnel_102']) === 0) {
-            $xml[] = $this->p($this->t('Keine Anhörungen zu Kündigungen nach § 102 BetrVG eingetragen.'), 'Text_20_body');
-        } else {
-            foreach ($groups['personnel_102'] as $index => $top) {
-                $n = $index + 1;
-
-                $xml[] = $this->h(
-                    '2.3.' . $n . '. ' . $this->subjectLabel($top, $this->t('Anhörung zu Kündigung')),
-                    3
-                );
-
-                $xml[] = $this->p($this->t('Person: ') . $this->personLabel($top), 'SmallTight');
-                $xml[] = $this->p($this->t('(Schreiben der GF vom {{GF_SCHREIBEN_VOM}}, empfangsbestätigt am {{EMPFANGSBESTAETIGT_AM}}).'), 'SmallTight');
-                $xml[] = $this->beschlusskasten($this->resolutionQuestion($top), 'BeschlusskastenKuendigung102' . $n);
-                $xml[] = $this->p('Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF.', 'SmallTight');
-                $xml[] = $this->emptyP();
-            }
-        }
-
-        $xml[] = $this->h('3. Arbeitsorganisatorisches:', 1);
-        $xml[] = $this->h('3.1 nächste Sitzung', 2);
-        $xml[] = $this->p('Vorbereitung:', 'SmallTight');
-        $xml[] = $this->p('Nachbereitung:', 'SmallTight');
-        $xml[] = $this->p('Moderation:', 'SmallTight');
-        $xml[] = $this->p($this->t('Protokoll:'), 'SmallTight');
-        $xml[] = $this->p('Nextcloud:', 'SmallTight');
-        $xml[] = $this->p('TOPs:', 'SmallTight');
-        $xml[] = $this->emptyP();
-
-        $xml[] = $this->h('4. Bericht aus den Sprechstunden', 1);
-        $xml[] = $this->emptyP();
-
-        $xml[] = $this->h('5. Weitere Tagesordnungspunkte', 1);
-        if (count($groups['other']) === 0) {
-            $xml[] = $this->p($this->t('Keine weiteren Tagesordnungspunkte eingetragen.'), 'Text_20_body');
-        }
-        foreach ($groups['other'] as $index => $top) {
-            $xml[] = $this->h('5.' . ($index + 1) . '. ' . (string)($top['subject'] ?? $this->t('weiterer TOP')), 2);
-            if ((int)($top['requires_resolution'] ?? 0) === 1) {
-                $xml[] = $this->beschlusskasten($this->resolutionQuestion($top), 'BeschlusskastenSonstige' . ($index + 1));
-            }
-        }
+        $this->appendAgenda($xml, $tops);
 
         $xml[] = $this->emptyP();
         $xml[] = $this->signaturesTable();
@@ -249,12 +162,13 @@ class OdtTemplateRenderer {
         ]);
     }
 
-    private function tocTable(): string {
+    private function tocTable(array $entries): string
+    {
         return implode("\n", [
             '<table:table table:name="Inhaltsverzeichnis" table:style-name="TocTableFull">',
             '<table:table-column table:style-name="ColFull"/>',
             '<table:table-row><table:table-cell table:style-name="TocTitleCell">',
-            $this->p('Inhaltsverzeichnis', 'TocTitle'),
+            $this->p($this->t('Inhaltsverzeichnis'), 'TocTitle'),
             '</table:table-cell></table:table-row>',
             '<table:table-row><table:table-cell table:style-name="TocBodyCell">',
             '<text:table-of-content text:name="Inhaltsverzeichnis1" text:protected="false">',
@@ -264,15 +178,7 @@ class OdtTemplateRenderer {
             '<text:table-of-content-entry-template text:outline-level="3" text:style-name="TocEntry3"><text:index-entry-text/><text:index-entry-tab-stop style:type="right" style:leader-char="."/><text:index-entry-page-number/></text:table-of-content-entry-template>',
             '</text:table-of-content-source>',
             '<text:index-body>',
-            '<text:p text:style-name="TocEntry1">1. Protokolle<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">2. Personelle Angelegenheiten<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.1 Personelle Einzelmaßnahmen nach § 99 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.2 Vorläufige personelle Maßnahmen nach § 100 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">2.3 Anhörungen zu Kündigungen nach § 102 BetrVG<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">3. Arbeitsorganisatorisches:<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry2">3.1 nächste Sitzung<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">4. Bericht aus den Sprechstunden<text:tab/>1</text:p>',
-            '<text:p text:style-name="TocEntry1">5. Weitere Tagesordnungspunkte<text:tab/>1</text:p>',
+            ...$entries,
             '</text:index-body>',
             '</text:table-of-content>',
             '</table:table-cell></table:table-row>',
@@ -311,8 +217,10 @@ class OdtTemplateRenderer {
         return '<text:h text:outline-level="' . $level . '" text:style-name="' . $style . '">' . $this->xml($text) . '</text:h>';
     }
 
-    private function p(string $text, string $style = 'Standard'): string {
-        return '<text:p text:style-name="' . $this->xml($style) . '">' . $this->xml($text) . '</text:p>';
+    private function p(string $text, string $style = 'Standard'): string
+    {
+        $content = str_replace(["\r\n", "\r", "\n"], '<text:line-break/>', $this->xml($text));
+        return '<text:p text:style-name="' . $this->xml($style) . '">' . $content . '</text:p>';
     }
 
     private function emptyP(): string {
@@ -323,114 +231,126 @@ class OdtTemplateRenderer {
         return '<text:p text:style-name="' . $this->xml($style) . '"><text:span text:style-name="T_Bold">' . $this->xml($label) . '</text:span> ' . $this->xml($value) . '</text:p>';
     }
 
-    private function appendSimpleTops(array &$xml, array $tops, string $prefix, string $emptyText): void {
-        if (count($tops) === 0) {
-            $xml[] = $this->p($emptyText, 'Text_20_body');
+    /**
+     * Ladung und Protokoll verwenden dieselben nummerierten TOPs. Das Verzeichnis
+     * wird zusammen mit den Überschriften aufgebaut, damit auch Ergänzungen und
+     * individuelle Sitzungsvorlagen dieselbe Reihenfolge behalten.
+     */
+    private function appendAgenda(array &$xml, array $tops): void
+    {
+        $body = [];
+        $entries = [];
+        foreach ($tops as $index => $data)
+        {
+            $top = new AgendaItem($data, null, $this->l10n);
+            $subject = trim($top->subject) !== '' ? $top->subject : $this->t('TOP ergänzen');
+            $this->appendHeading($body, $entries, $top->number() . '. ' . $subject, $top->level);
+
+            if ($top->type === 'organisation' && $top->level === 2 && str_ends_with($top->agendaNumber, '.1'))
+            {
+                foreach ([
+                    $this->t('Vorbereitung:'),
+                    $this->t('Nachbereitung:'),
+                    $this->t('Moderation:'),
+                    $this->t('Protokoll:'),
+                    $this->t('Nextcloud:'),
+                    $this->t('TOPs:'),
+                ] as $task)
+                {
+                    $body[] = $this->p($task, 'SmallTight');
+                }
+            }
+
+            if ($top->protocolBlocks === [] && trim($top->protocolContent) !== '')
+            {
+                $body[] = $this->p($top->protocolContent, 'Text_20_body');
+            }
+            foreach ($top->protocolBlocks as $block)
+            {
+                if (trim($block->content) === '')
+                {
+                    continue;
+                }
+                if ($block->blockType === 'consultation_heading' && in_array($top->type, ['consultation_report', 'sprechstunden'], true))
+                {
+                    $this->appendHeading($body, $entries, $block->content, $top->level + 1);
+                }
+                else
+                {
+                    $body[] = $this->p($block->content, 'Text_20_body');
+                }
+            }
+
+            if ($top->kind() !== 'section')
+            {
+                $this->appendResolutionDetails($body, $top, $index + 1);
+            }
+            elseif (($tops[$index + 1]['level'] ?? 1) <= $top->level && !$top->protocolBlocks && trim($top->protocolContent) === '')
+            {
+                $empty = match ($top->type) {
+                    'protocol', 'protokolle' => $this->t('Keine Protokolle eingetragen.'),
+                    'personnel_99' => $this->t('Keine personellen Einzelmaßnahmen nach § 99 BetrVG eingetragen.'),
+                    'personnel_100' => $this->t('Keine vorläufigen personellen Maßnahmen nach § 100 BetrVG eingetragen.'),
+                    'personnel_102' => $this->t('Keine Anhörungen zu Kündigungen nach § 102 BetrVG eingetragen.'),
+                    default => '',
+                };
+                if ($empty !== '')
+                {
+                    $body[] = $this->p($empty, 'Text_20_body');
+                }
+            }
+            $body[] = $this->emptyP();
+        }
+
+        $xml[] = $this->tocTable($entries);
+        $xml[] = $this->emptyP();
+        array_push($xml, ...$body);
+    }
+
+    private function appendHeading(array &$body, array &$entries, string $title, int $level): void
+    {
+        $body[] = $this->h($title, $level);
+        $entries[] = $this->p($title, 'TocEntry' . min(3, $level));
+    }
+
+    private function appendResolutionDetails(array &$body, AgendaItem $top, int $position): void
+    {
+        $conclusion = match ($top->type) {
+            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige'
+                => $this->t('Damit ist die Zustimmung verweigert / nicht verweigert. Es geht ein Schreiben / kein Schreiben an GF.'),
+            'personnel_100'
+                => $this->t('Damit ist die Dringlichkeit bestritten / nicht bestritten. Es geht ein Schreiben / kein Schreiben an GF.'),
+            'personnel_102', 'kuendigung', 'pe_kuendigung'
+                => $this->t('Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF.'),
+            default => '',
+        };
+        if ($conclusion !== '')
+        {
+            $person = trim($top->personName) !== '' ? $top->personName : $top->subject;
+            $body[] = $this->p($this->t('Person: ') . $person, 'SmallTight');
+            $body[] = $this->p($this->t('(Schreiben der GF vom {{GF_SCHREIBEN_VOM}}, empfangsbestätigt am {{EMPFANGSBESTAETIGT_AM}}).'), 'SmallTight');
+        }
+        elseif ($top->legalBasis !== '')
+        {
+            $body[] = $this->p($this->t('Rechtsgrundlage: ') . $top->legalBasis, 'SmallTight');
+        }
+
+        if ($conclusion === '' && !$top->isResolutionItem())
+        {
             return;
         }
 
-        foreach ($tops as $index => $top) {
-            $n = $index + 1;
-
-            $xml[] = $this->h($prefix . '.' . $n . '. ' . $this->subjectLabel($top, $this->t('TOP ergänzen')), 2);
-
-            if (!empty($top['legal_basis'])) {
-                $xml[] = $this->p($this->t('Rechtsgrundlage: ') . (string)$top['legal_basis'], 'SmallTight');
-            }
-
-            if ((int)($top['requires_resolution'] ?? 0) === 1) {
-                $xml[] = $this->beschlusskasten($this->resolutionQuestion($top), 'BeschlusskastenTop' . str_replace('.', '_', $prefix) . '_' . $n);
-            }
-
-            $xml[] = $this->emptyP();
+        $question = trim($top->resolutionText) !== '' ? $top->resolutionText : $top->defaultResolutionText();
+        $body[] = $this->beschlusskasten($question, 'BeschlusskastenTop' . $position);
+        if ($conclusion !== '')
+        {
+            $body[] = $this->p($conclusion, 'SmallTight');
         }
     }
 
-    private function groupTops(array $tops): array {
-        $groups = [
-            'protocol' => [],
-            'personnel_99' => [],
-            'personnel_100' => [],
-            'personnel_102' => [],
-            'organisation' => [],
-            'consultation_report' => [],
-            'other' => [],
-        ];
-
-        foreach ($tops as $top) {
-            if (($top['agenda_item_kind'] ?? '') === 'section') {
-                continue;
-            }
-
-            $type = (string)($top['type'] ?? '');
-
-            $key = match ($type) {
-                'protocol', 'protokolle' => 'protocol',
-                'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige' => 'personnel_99',
-                'personnel_100' => 'personnel_100',
-                'personnel_102', 'kuendigung', 'pe_kuendigung' => 'personnel_102',
-                'organisation' => 'organisation',
-                'consultation_report', 'sprechstunden' => 'consultation_report',
-                default => 'other',
-            };
-
-            $groups[$key][] = $top;
-        }
-
-        return $groups;
-    }
-
-    private function subjectLabel(array $top, string $fallback): string {
-        $subject = trim((string)($top['subject'] ?? ''));
-
-        return $subject !== '' ? $subject : $fallback;
-    }
-
-    private function measureLabel(array $top): string {
-        $subject = trim((string)($top['subject'] ?? ''));
-        if ($subject !== '') {
-            return $subject;
-        }
-
-        $person = trim((string)($top['person_name'] ?? ''));
-        if ($person !== '') {
-            return $person;
-        }
-
-        return $this->t('die Maßnahme');
-    }
-
-    private function resolutionQuestion(array $top): string {
-        $question = trim((string)($top['resolution_text'] ?? ''));
-        if ($question !== '') {
-            return $question;
-        }
-
-        $measure = $this->measureLabel($top);
-
-        return match ((string)($top['type'] ?? '')) {
-            'personnel_99', 'personelle_einzelmassnahme', 'pe_einstellung', 'pe_sonstige'
-                => $this->t('Wer verweigert die Zustimmung zu ') . $measure . $this->t(' und widerspricht ihr damit?'),
-            'personnel_100'
-                => $this->t('Wer bestreitet, dass die vorläufige Durchführung der personellen Maßnahme ') . $measure . $this->t(' aus sachlichen Gründen dringend erforderlich ist?'),
-            'personnel_102', 'kuendigung', 'pe_kuendigung'
-                => $this->t('Wer widerspricht der beabsichtigten Kündigung ') . $measure . $this->t(' gemäß § 102 BetrVG?'),
-            default
-                => $this->t('Wer stimmt ') . $measure . ' zu?',
-        };
-    }
-
-    private function personLabel(array $top): string {
-        $person = trim((string)($top['person_name'] ?? ''));
-        if ($person !== '') {
-            return $person;
-        }
-
-        return trim((string)($top['subject'] ?? $this->t('Person ergänzen')));
-    }
-
-    private function xml(string $value): string {
-        return htmlspecialchars($value, ENT_XML1 | ENT_COMPAT, 'UTF-8');
+    private function xml(string $value): string
+    {
+        return htmlspecialchars($value, ENT_XML1 | ENT_COMPAT | ENT_SUBSTITUTE | ENT_DISALLOWED, 'UTF-8');
     }
 
     private function formatGermanDate(string $date): string {
