@@ -45,13 +45,13 @@ jobs:
           repository: Filzmann/nextcloud-flz-permission-matrix
           ref: c88751dd5f392ab0f6bdb15b45e66fcda2069ca9
           path: flz_permission_matrix
-      # Bis feat/sprechstundenprotokoll-templates-between-docs nach main gemergt ist:
-      # der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) lebt auf diesem Branch.
+      # Der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) liegt in main von
+      # brsprechstundenbuch (feat/sprechstundenprotokoll-templates-between-docs ist gemergt).
       - name: brsprechstundenbuch für Sprechstundenbericht-Vertrag-Tests auschecken
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-brsprechstundenbuch
-          ref: feat/sprechstundenprotokoll-templates-between-docs
+          ref: main
           path: brsprechstundenbuch
       - name: PHP einrichten
         uses: shivammathur/setup-php@v2
@@ -104,13 +104,13 @@ jobs:
           repository: Filzmann/nextcloud-flz-permission-matrix
           ref: c88751dd5f392ab0f6bdb15b45e66fcda2069ca9
           path: flz_permission_matrix
-      # Bis feat/sprechstundenprotokoll-templates-between-docs nach main gemergt ist:
-      # der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) lebt auf diesem Branch.
+      # Der Sprechstundenprotokoll-V1-Vertrag (Service + Snapshot) liegt in main von
+      # brsprechstundenbuch (feat/sprechstundenprotokoll-templates-between-docs ist gemergt).
       - name: brsprechstundenbuch für Sprechstundenbericht-Vertrag-Tests auschecken
         uses: actions/checkout@v7
         with:
           repository: Filzmann/nextcloud-brsprechstundenbuch
-          ref: feat/sprechstundenprotokoll-templates-between-docs
+          ref: main
           path: brsprechstundenbuch
       - name: Node.js einrichten
         uses: actions/setup-node@v6
