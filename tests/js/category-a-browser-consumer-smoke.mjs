@@ -25,13 +25,17 @@ for (const asset of requiredAssets) {
 }
 
 const lock = JSON.parse(readFileSync(resolve(bundleRoot, 'flz-shared.lock.json'), 'utf8'));
+// Kanonische Quelle fuer Version und Digest des Browser-Pakets ist der gebündelte Vendor-Lock.
+const vendorLock = JSON.parse(readFileSync(resolve(appRoot, 'vendor/flz-shared/flz-shared.lock.json'), 'utf8'));
+const browserLock = vendorLock.packages?.browser ?? {};
 if (lock.schema !== 1
     || lock.component !== 'browser'
     || lock.app_id !== 'brtop'
     || lock.app_namespace !== 'BrTop'
     || lock.browser_global !== 'window.OCA.BrTop.Shared'
-    || lock.packages?.browser?.name !== '@filzmann/shared-browser'
-    || lock.packages?.browser?.version !== '0.4.0'
+    || lock.packages?.browser?.name !== browserLock.name
+    || lock.packages?.browser?.version !== browserLock.version
+    || lock.packages?.browser?.sha256 !== browserLock.sha256
     || !/^[a-f0-9]{64}$/.test(lock.packages?.browser?.sha256 || '')
     || Object.keys(lock.packages || {}).join(',') !== 'browser') {
     throw new Error('Der Browser-Lock beschreibt nicht ausschließlich das isolierte brtop-Bundle.');
