@@ -30,6 +30,9 @@ final class AdminAccessOverlay
      *  - history_tbody_id_suffix (string, default 'full-access-history')
      *  - table_caption (string), table_headers (string[]), table_loading (string)
      *  - section_class, button_class, heading_level (2|3), extra_section_html (string, default '')
+     *  - section_id (string, default 'full-access'; '' = ohne id-Attribut), form_class (string, default '')
+     *  - section_content_wrap_class (string, default '') umschliesst den Section-Inhalt nach der Ueberschrift
+     *  - status_class (string, default '')
      *  - close_button_class (string, default ''), table_wrap_class (string, default 'flz-shared-overlay__table-wrap'),
      *    table_class (string, default 'flz-shared-overlay__table'; '' = ohne class-Attribut),
      *    table_wrap_extra_attrs (string, raw, default ''), section_extra_attrs (string, default '')
@@ -60,6 +63,13 @@ final class AdminAccessOverlay
         $tableClassAttr = $tableClass !== '' ? ' class="' . $e($tableClass) . '"' : '';
         $tableWrapExtraAttrs = (string)($config['table_wrap_extra_attrs'] ?? '');
         $sectionExtraAttrs = (string)($config['section_extra_attrs'] ?? '');
+        $sectionId = (string)($config['section_id'] ?? 'full-access');
+        $sectionIdAttr = $sectionId !== '' ? ' id="' . $e($id($sectionId)) . '"' : '';
+        $formClass = (string)($config['form_class'] ?? '');
+        $formClassAttr = $formClass !== '' ? ' class="' . $e($formClass) . '"' : '';
+        $sectionContentWrapClass = (string)($config['section_content_wrap_class'] ?? '');
+        $statusClass = (string)($config['status_class'] ?? '');
+        $statusClassAttr = $statusClass !== '' ? ' class="' . $e($statusClass) . '"' : '';
 
         $html = '<div id="' . $e($id('admin-access-overlay')) . '" class="flz-shared-overlay" hidden>'
             . '<div class="flz-shared-overlay__panel" role="dialog" aria-modal="true" aria-labelledby="' . $e($id('admin-access-overlay-title')) . '">'
@@ -86,7 +96,7 @@ final class AdminAccessOverlay
         if ($showManage) {
             $showForm = (bool)($config['show_form'] ?? true);
             $showHistory = (bool)($config['show_history'] ?? true);
-            $statusHtml = '<p id="' . $e($id((string)($config['status_id_suffix'] ?? 'full-access-status'))) . '" role="status" aria-live="polite"></p>';
+            $statusHtml = '<p id="' . $e($id((string)($config['status_id_suffix'] ?? 'full-access-status'))) . '"' . $statusClassAttr . ' role="status" aria-live="polite"></p>';
             $historyHtml = '<div class="' . $e($tableWrapClass) . '"' . $tableWrapExtraAttrs . '><table' . $tableClassAttr . '>'
                 . '<caption>' . $e((string)($config['table_caption'] ?? '')) . '</caption>'
                 . '<thead><tr>';
@@ -98,11 +108,14 @@ final class AdminAccessOverlay
                 . '<tbody id="' . $e($id((string)($config['history_tbody_id_suffix'] ?? 'full-access-history'))) . '"><tr><td colspan="' . $colspan . '">' . $e((string)($config['table_loading'] ?? '')) . '</td></tr></tbody>'
                 . '</table></div>';
 
-            $html .= '<section id="' . $e($id('full-access')) . '"' . $sectionClassAttr . $sectionExtraAttrs . ' aria-labelledby="' . $e($id('full-access-heading')) . '">'
-                . '<h' . $sectionHeadingLevel . ' id="' . $e($id('full-access-heading')) . '">' . $e((string)($config['manage_heading'] ?? 'Freigabesteuerung')) . '</h' . $sectionHeadingLevel . '>'
-                . '<p>' . $e((string)($config['manage_text'] ?? '')) . '</p>';
+            $html .= '<section' . $sectionIdAttr . $sectionClassAttr . $sectionExtraAttrs . ' aria-labelledby="' . $e($id('full-access-heading')) . '">'
+                . '<h' . $sectionHeadingLevel . ' id="' . $e($id('full-access-heading')) . '">' . $e((string)($config['manage_heading'] ?? 'Freigabesteuerung')) . '</h' . $sectionHeadingLevel . '>';
+            if ($sectionContentWrapClass !== '') {
+                $html .= '<div class="' . $e($sectionContentWrapClass) . '">';
+            }
+            $html .= '<p>' . $e((string)($config['manage_text'] ?? '')) . '</p>';
             if ($showForm) {
-                $html .= '<form id="' . $e($id('full-access-form')) . '">'
+                $html .= '<form id="' . $e($id('full-access-form')) . '"' . $formClassAttr . '>'
                     . '<label>' . $e((string)($config['field_uid_label'] ?? 'Admin-Benutzerkennung')) . ' <input name="targetUid" required maxlength="64" autocomplete="off"></label>'
                     . '<label>' . $e((string)($config['field_duration_label'] ?? 'Dauer'))
                     . '<select name="durationMinutes" required>';
@@ -124,6 +137,9 @@ final class AdminAccessOverlay
                 if ($showHistory) {
                     $html .= $historyHtml;
                 }
+            }
+            if ($sectionContentWrapClass !== '') {
+                $html .= '</div>';
             }
             $html .= '</section>';
         }
