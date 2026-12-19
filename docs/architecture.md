@@ -4,7 +4,7 @@
 
 BRTop ist die kanonische Quelle für Sitzungen, Tagesordnungspunkte,
 Ladungssnapshots, Protokollinhalte, Beschlüsse und die daraus erzeugten
-Dokumente. OrgSuite stellt nur die BR-Navigation bereit; LocalBase liefert
+Dokumente. OrgSuite stellt nur die BR-Navigation bereit; flz_organization liefert
 gemeinsame, versionierte Basisverträge.
 Der Betriebsrat ist fachlicher Owner dieser Verarbeitungen. Die fachliche
 Adminfreigabehistorie verwalten BR-Vorsitz und persönlich berechtigte aktuelle
@@ -75,7 +75,7 @@ her.
 
 ## Rechte und Integrationen
 
-Der LocalBase-BR-Gruppenvertrag ist die einzige Laufzeitquelle für Mitglieder,
+Der kanonische BR-Gruppenvertrag (flz_organization, Erkennung über flz_shared) ist die einzige Laufzeitquelle für Mitglieder,
 Vorsitz und Stellvertretung. Alle aktuellen Mitglieder erhalten standardmäßig
 die getrennten Rechte `brtop.session.read`, `brtop.session.manage`,
 `brtop.document.generate`, `brtop.settings.manage`,
