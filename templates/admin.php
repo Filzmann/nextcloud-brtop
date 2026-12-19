@@ -2,6 +2,7 @@
 script('brtop', 'shared/api-client');
 script('brtop', 'modules/api');
 script('brtop', 'admin-document-configuration');
+script('brtop', 'admin-demo');
 style('brtop', 'style');
 ?>
 <section id="brtop-admin" class="section brtop-document-configuration" aria-labelledby="brtop-admin-heading">
@@ -31,4 +32,5 @@ style('brtop', 'style');
             <div id="brtop-document-template-preview" class="brtop-document-template-preview" aria-live="polite"></div>
         </div>
     </section>
+    <?php require __DIR__ . '/partials/backend/admin-demo-panel.php'; ?>
 </section>

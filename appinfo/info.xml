@@ -24,6 +24,10 @@ Bestandteil der Filzmann Full Suite für Nextcloud (Open Source, AGPL).</descrip
         <admin>OCA\BrTop\Settings\Admin</admin>
         <admin-section>OCA\BrTop\Settings\AdminSection</admin-section>
     </settings>
+    <commands>
+        <command>OCA\BrTop\Command\SeedDemoCommand</command>
+        <command>OCA\BrTop\Command\CleanupDemoCommand</command>
+    </commands>
     <repair-steps>
         <post-migration>
             <step>OCA\BrTop\Migration\EnsureBrGroupsStep</step>
