@@ -81,11 +81,10 @@
     margin-top: 0;
 }
 
-.brtop-icon-button {
-    display: inline-flex;
+/* Basis (display/align/justify/padding:0/cursor, focus-visible outline, danger-Farbe)
+   kommt aus flz-icon-btn (flz_shared browser 0.7.0); hier nur app-spezifische Overrides. */
+.flz-icon-btn.brtop-icon-button {
     position: relative;
-    align-items: center;
-    justify-content: center;
     gap: 6px;
     min-height: 34px;
     min-width: 34px;
@@ -104,11 +103,6 @@
 
 .brtop-icon-button-primary {
     font-weight: 700;
-}
-
-.brtop-icon-button-danger:hover,
-.brtop-icon-button-danger:focus-visible {
-    color: var(--color-error);
 }
 
 .brtop-icon {
