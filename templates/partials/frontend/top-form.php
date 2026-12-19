@@ -3,13 +3,13 @@ use OCA\BrTop\View\UiComponents;
 ?>
 
 <div class="brtop-top-create-actions">
-    <?= UiComponents::preset('addTop', ['id' => 'show-top-form', 'aria-expanded' => 'false'], '', $l) ?>
+    <?= \OCA\BrTop\View\UiComponents::preset('addTop', ['id' => 'show-top-form', 'aria-expanded' => 'false'], '', $l) ?>
 </div>
 
 <div id="top-form-panel" class="brtop-inline-panel" hidden>
     <div class="brtop-section-head">
         <h3><?php p($l->t('TOP hinzufügen')); ?></h3>
-        <?= UiComponents::preset('close', ['id' => 'hide-top-form'], '', $l) ?>
+        <?= \OCA\BrTop\View\UiComponents::preset('close', ['id' => 'hide-top-form'], '', $l) ?>
     </div>
 
     <label>Einordnung</label>
@@ -79,5 +79,5 @@ use OCA\BrTop\View\UiComponents;
     <label><?php p($l->t('Protokollinhalt / Vorlage')); ?></label>
     <textarea id="top-protocol-content" rows="4" placeholder="<?php p($l->t('optional, wird in die Protokollvorlage übernommen')); ?>"></textarea>
 
-    <?= UiComponents::preset('saveTop', ['id' => 'add-top'], '', $l) ?>
+    <?= \OCA\BrTop\View\UiComponents::preset('saveTop', ['id' => 'add-top'], '', $l) ?>
 </div>

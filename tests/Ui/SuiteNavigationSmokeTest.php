@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$template = file_get_contents(__DIR__ . '/../../templates/index.php');
+$template = \OCA\BrTop\Tests\brtop_template_source(dirname(__DIR__, 2));
 $info = file_get_contents(__DIR__ . '/../../appinfo/info.xml');
 $css = file_get_contents(__DIR__ . '/../../css/style.css');
 if ($template === false || $info === false || $css === false) throw new RuntimeException('BRTop-Vertragsdatei konnte nicht gelesen werden.');
