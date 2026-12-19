@@ -1,22 +1,10 @@
 #brtop-app {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 24px;
     padding-bottom: 120px;
-    background: var(--color-main-background);
 }
 
 .brtop-title-row { display: flex; align-items: center; gap: 8px; }
 .brtop-title-row h1 { margin: 0; }
-.brtop-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--color-border); }
-.brtop-tabs [role="tab"] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
-.brtop-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--color-primary-element); font-weight: 600; }
-.brtop-tabs [role="tab"]:focus-visible { outline: 3px solid var(--color-primary-element); outline-offset: 2px; }
 .brtop-settings-panel { display: grid; gap: 16px; }
 #brtop-br-dpo-member-select { width: min(100%, 34rem); min-height: 10rem; display: block; margin: 6px 0; }
 

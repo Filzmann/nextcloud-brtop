@@ -6,6 +6,7 @@ script('brtop', 'modules/api');
 script('brtop', 'shared/overlay');
 script('brtop', 'admin-access');
 script('brtop', 'shared/tabs');
+script('brtop', 'shared/app-shell');
 script('brtop', 'settings-tabs');
 if ($_['canAssignBrDpo'] ?? false) {
     script('brtop', 'br-dpo-settings');
@@ -36,7 +37,7 @@ if ($_['hasBrTopAccess'] ?? false) {
 style('brtop', 'style');
 ?>
 
-<div id="brtop-app">
+<div id="brtop-app" class="flz-app-shell">
 <?php require __DIR__ . '/partials/frontend/header.php'; ?>
     <?php if ($_['hasBrTopAccess'] ?? false): ?>
 <?php require __DIR__ . '/partials/frontend/tabs.php'; ?>

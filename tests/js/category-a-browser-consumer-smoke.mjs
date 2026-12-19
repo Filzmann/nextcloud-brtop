@@ -7,6 +7,7 @@ const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const bundleRoot = resolve(appRoot, 'js/shared');
 const requiredAssets = [
     'api-client.js',
+    'app-shell.js',
     'l10n.js',
     'model.js',
     'overlay.js',
@@ -49,7 +50,7 @@ if (!license.includes('SPDX-License-Identifier: AGPL-3.0-or-later')
 
 const indexTemplate = readFileSync(resolve(appRoot, 'templates/index.php'), 'utf8');
 const adminTemplate = readFileSync(resolve(appRoot, 'templates/admin.php'), 'utf8');
-for (const asset of ['api-client', 'model', 'overlay', 'repository', 'tabs', 'ui']) {
+for (const asset of ['api-client', 'app-shell', 'model', 'overlay', 'repository', 'tabs', 'ui']) {
     if (!indexTemplate.includes(`script('brtop', 'shared/${asset}')`)) {
         throw new Error(`Das Haupttemplate lädt shared/${asset} nicht app-lokal.`);
     }
