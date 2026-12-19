@@ -2,7 +2,7 @@
 use OCA\BrTop\View\UiComponents;
 ?>
 
-<div class="brtop-top-create-actions">
+<div class="brtop-top-create-actions flz-buttonset">
     <?= \OCA\BrTop\View\UiComponents::preset('addTop', ['id' => 'show-top-form', 'aria-expanded' => 'false'], '', $l) ?>
 </div>
 

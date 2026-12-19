@@ -7,6 +7,7 @@ script('brtop', 'shared/overlay');
 script('brtop', 'admin-access');
 script('brtop', 'shared/tabs');
 script('brtop', 'shared/app-shell');
+script('brtop', 'shared/components');
 script('brtop', 'settings-tabs');
 if ($_['canAssignBrDpo'] ?? false) {
     script('brtop', 'br-dpo-settings');

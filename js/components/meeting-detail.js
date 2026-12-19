@@ -66,7 +66,7 @@
                 <section class="brtop-invitation-status">
                     <h3>${translate('brtop', translate('brtop', 'Ladungsstatus'))}</h3>
                     <p class="brtop-meta">${translate('brtop', translate('brtop', 'Geladen:'))} ${loaded.length}, davon Ersatzmitglieder: ${replacements.length}; ${translate('brtop', translate('brtop', 'bestätigte Verhinderungen:'))} ${absent.length}.</p>
-                    <div class="brtop-table-wrap" data-persistent-horizontal-scroll><table class="brtop-session-table">
+                    <div class="brtop-table-wrap flz-table-wrap" data-persistent-horizontal-scroll><table class="brtop-session-table flz-table">
                         <caption>${translate('brtop', translate('brtop', 'Unveränderlicher Empfängersnapshot der Einladung'))}</caption>
                         <thead><tr><th scope="col">${translate('brtop', translate('brtop', 'Name'))}</th><th scope="col">${translate('brtop', translate('brtop', 'Status'))}</th><th scope="col">Liste/Rang</th><th scope="col">${translate('brtop', translate('brtop', 'Nachrückung'))}</th></tr></thead>
                         <tbody>${recipients.map(snapshotRowHtml).join('')}</tbody>

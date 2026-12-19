@@ -2,7 +2,7 @@
         <section id="brtop-settings-panel" class="brtop-settings-panel" role="tabpanel" aria-labelledby="brtop-settings-tab" hidden>
             <?php if ($_['canManageSettings'] ?? false): ?><?php require __DIR__ . '/../../admin.php'; ?><?php endif; ?>
             <?php if ($_['canAssignBrDpo'] ?? false): ?>
-                <section class="brtop-card" aria-labelledby="brtop-br-dpo-heading">
+                <section class="brtop-card flz-box" aria-labelledby="brtop-br-dpo-heading">
                     <h2 id="brtop-br-dpo-heading">BR-Datenschutzberechtigung</h2>
                     <p>Der BR-Vorsitz kann diese einzelne Berechtigung ausschließlich aktuellen Betriebsratsmitgliedern übertragen. Sie erlaubt die Steuerung zeitlich begrenzter Adminfreigaben, aber keine Weiterdelegation.</p>
                     <form id="brtop-br-dpo-form">

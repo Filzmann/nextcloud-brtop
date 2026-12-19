@@ -9,7 +9,7 @@
 #brtop-br-dpo-member-select { width: min(100%, 34rem); min-height: 10rem; display: block; margin: 6px 0; }
 
 .brtop-document-configuration { max-width: 960px; }
-.brtop-document-configuration__card { margin-top: 20px; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); }
+.brtop-document-configuration__card { margin-top: 20px; padding: 18px; border-radius: var(--border-radius-large); }
 .brtop-document-configuration__card label { display: block; margin-top: 12px; font-weight: 600; }
 .brtop-document-configuration__card input,
 .brtop-document-configuration__card textarea { box-sizing: border-box; width: 100%; max-width: 100%; margin-top: 4px; }
@@ -19,8 +19,6 @@
 .brtop-document-template-preview { min-height: 2.5rem; margin-top: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius); white-space: pre-wrap; }
 
 .brtop-card {
-    background: var(--color-main-background);
-    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 18px;
     margin-bottom: 18px;
@@ -188,10 +186,6 @@
     margin-right: 0;
 }
 
-.brtop-table-wrap {
-    overflow-x: auto;
-}
-
 .brtop-persistent-scroll-track {
     box-sizing: border-box;
     height: 18px;
@@ -255,8 +249,6 @@
 }
 
 .brtop-session-table {
-    width: 100%;
-    border-collapse: collapse;
     margin-top: 14px;
 }
 
@@ -264,7 +256,6 @@
 .brtop-session-table td {
     border-bottom: 1px solid var(--color-border);
     padding: 10px 8px;
-    text-align: left;
     vertical-align: middle;
 }
 
@@ -492,9 +483,7 @@
     flex-direction: column;
     width: min(1100px, 100%);
     min-height: 0;
-    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--color-main-background);
     box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
 }
 
