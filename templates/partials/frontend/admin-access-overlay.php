@@ -8,7 +8,6 @@ echo \OCA\BrTop\Vendor\Filzmann\Shared\Ui\AdminAccessOverlay::render([
     'title' => 'Zeitlich begrenzter Admin-Vollzugriff',
     'close_label' => 'Schließen',
     'close_button_class' => 'brtop-icon-button',
-    'close_icon_html' => '<span class="brtop-icon" aria-hidden="true">&times;</span><span class="brtop-button-label">Schließen</span>',
     'heading_level' => 2,
     'section_heading_level' => 3,
     'warning_html' => '<strong>Kein zeitlich begrenzter fachlicher Vollzugriff aktiv.</strong><p>Native Nextcloud-Administration reicht nicht aus. Der BR-Vorsitz oder ein aktuell persönlich berechtigtes BR-Mitglied kann eine app-lokale Freigabe von höchstens 24 Stunden erteilen.</p>',
