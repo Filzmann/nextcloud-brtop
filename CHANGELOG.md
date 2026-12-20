@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- FR-02 Teil 4 (2026-12-20): Öffentlicher V1-Handshake vollständig — neue `lib/PublicApi/V1/Contract.php` (APP_ID/VERSION `1.0`/`supports()`), `ProductFamilyCapability` deklariert additiv `version = Contract::VERSION`; bestehende Vertragskonstanten (`CONTRACT_VERSION`) an `Contract::VERSION` gekoppelt. Test: `tests/Contract/ProductFamilyCapabilityV1ContractTest.php` (Handshake, Version im Payload, exakte V1-Schlüsselmenge); PHP-Suite grün.
+
 - BR-Gruppen-Erkennung: Fallback ohne Vertrags-Snapshot nutzt den kanonischen `BrRoleGroupDetector` (flz_shared 0.6.0) — vorhandene passende Gruppen (z. B. „BR-Mitglieder“/„Betriebsrat*“) werden erkannt und wiederverwendet, statt Duplikate anzulegen; Legacy-Mitgliedergruppe und Defaults nur als Fallback. Vendor-Bundle auf 0.6.0 aktualisiert. Erweiterter `BrGroupsServiceSmokeTest`.
 - Version 0.1.36: Harte App-Abhängigkeiten entfernt (MKT-BRTOP-01) — `appinfo/info.xml` deklariert nur noch `php` (min 8.3) und `nextcloud` (33–35); das Template lädt keine `orgsuite`-Assets mehr, das Host-Div `orgsuite-host` bleibt für die Suite-Navigation erhalten. Eigener `StandaloneNavigationListener` registriert den Standalone-Einstieg „Sitzungen". `BrCalendarAbsenceService::suggestedMemberUids()` ist fail-closed: ohne aktivierte calendar-App (`IManager::isEnabled() === false`) wird `[]` geliefert, ohne Lookup. BR-Rollen- und Sprechstundenbericht-Gateways waren bereits fail-closed (IAppManager + class_exists + try/catch). SuiteNavigationSmokeTest invertiert: keine `<app>`-Deps, keine `orgsuite`-Assets im Template, Host-Div und Standalone-Listener präsent.
 
