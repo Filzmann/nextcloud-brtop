@@ -3,7 +3,13 @@
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <id>brtop</id>
     <name>Filzmann BR TOP- und Sitzungsverwaltung</name>
-    <summary>Prototyp BR-Sitzungen und TOPs: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>
+    <summary>Prototyp BR-Sitzungen und TOPs: DSGVO-konform, self-hosted auf Ihrem eigenen Nextcloud-Server</summary>    <description lang="de">Sitzungen des Betriebsrats verwalten: Einladung, Tagesordnung (TOP-Liste), Protokoll und Beschlussvorlagen.
+
+**Funktionen**
+- Sitzungen mit TOP-Liste anlegen, bearbeiten und in Gliederung/Bericht/Beratung/Beschluss strukturieren
+- Ladungsstatus, Verhinderungsprüfung und versionierte Legislaturen
+- Protokoll- und Dokumentvorlagen mit Organisationsstammdaten</description>
+
     <description>Verwaltet Sitzungen, TOPs, versiegelte Legislatur- und Ladungssnapshots, Protokollvorlagen und Beschlussdokumente.
 
 Alle Daten bleiben auf Ihrem eigenen Nextcloud-Server (Self-Hosted / On-Prem): keine US-Cloud, keine Drittlandsübermittlung, kein AVV mit US-Anbietern nötig. Open Source unter AGPL — Quellcode und Datenhoheit liegen bei Ihnen.
