@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-$template = (string)file_get_contents($root . '/templates/index.php');
+$template = (string)\OCA\BrTop\Tests\brtop_template_source($root);
 $page = (string)file_get_contents($root . '/lib/Controller/PageController.php');
 $main = (string)file_get_contents($root . '/js/main.js');
 $routes = (string)file_get_contents($root . '/appinfo/routes.php');

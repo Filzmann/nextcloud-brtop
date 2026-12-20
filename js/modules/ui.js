@@ -89,14 +89,14 @@
 
     const buttonPresets = Object.freeze({
         editMeeting: { action: 'edit-meeting', icon: 'edit', label: translate('brtop', translate('brtop', 'Bearbeiten')) },
-        deleteMeeting: { action: 'delete-meeting', icon: 'delete', label: translate('brtop', translate('brtop', 'Löschen')), className: 'brtop-icon-button-danger' },
+        deleteMeeting: { action: 'delete-meeting', icon: 'delete', label: translate('brtop', translate('brtop', 'Löschen')), className: 'flz-icon-btn--danger brtop-icon-button-danger' },
         editTop: { action: 'edit-top', icon: 'edit', label: translate('brtop', translate('brtop', 'Bearbeiten')) },
         saveTopTitle: { action: 'save-top-title', icon: 'save', label: translate('brtop', translate('brtop', 'Speichern')), className: 'brtop-icon-button-primary' },
         moveTopUp: { action: 'move-top', icon: 'up', label: translate('brtop', translate('brtop', 'Hoch')) },
         moveTopDown: { action: 'move-top', icon: 'down', label: translate('brtop', translate('brtop', 'Runter')) },
         outdentTop: { action: 'depth-top', icon: 'outdent', label: translate('brtop', translate('brtop', 'Ebene raus')) },
         indentTop: { action: 'depth-top', icon: 'indent', label: translate('brtop', translate('brtop', 'Ebene rein')) },
-        deleteTop: { action: 'delete-top', icon: 'delete', label: translate('brtop', translate('brtop', 'Löschen')), className: 'brtop-icon-button-danger' },
+        deleteTop: { action: 'delete-top', icon: 'delete', label: translate('brtop', translate('brtop', 'Löschen')), className: 'flz-icon-btn--danger brtop-icon-button-danger' },
         addProtocolBlock: { action: 'add-protocol-block', icon: 'plus', label: translate('brtop', translate('brtop', 'Block hinzufügen')), className: 'brtop-icon-button-primary' }
     });
 
@@ -105,18 +105,30 @@
         .map(([key, value]) => value === true ? esc(key) : `${esc(key)}="${esc(value)}"`)
         .join(' ');
 
-    const iconHtml = (icon) => {
-        const iconValue = buttonIcons[icon] || icon;
-        const iconClass = String(icon || 'item').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
+    // Kanonische Aktions-Icons (shared.components.icons): Kernklasse "icon icon-<name>".
+    const canonicalIconNames = Object.freeze({
+        plus: 'add',
+        edit: 'rename',
+        save: 'checkmark',
+        delete: 'delete',
+        close: 'close',
+        info: 'info'
+    });
 
-        return `<span class="brtop-icon brtop-icon-${esc(iconClass)}" aria-hidden="true">${iconValue}</span>`;
+    const iconHtml = (icon) => {
+        const iconClass = String(icon || 'item').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
+        const canonical = canonicalIconNames[iconClass] || '';
+        const iconValue = canonical ? '' : (buttonIcons[icon] || icon);
+        const coreClass = canonical ? ` icon icon-${canonical}` : '';
+
+        return `<span class="brtop-icon brtop-icon-${esc(iconClass)}${coreClass}" aria-hidden="true">${iconValue}</span>`;
     };
 
     const iconButtonHtml = (action, icon, label, attrs = {}, extraClass = '') => {
         const attrText = attrsHtml(attrs);
 
         return `
-            <button class="brtop-icon-button ${esc(extraClass)}" type="button" data-action="${esc(action)}" title="${esc(label)}" aria-label="${esc(label)}"${attrText ? ' ' + attrText : ''}>
+            <button class="flz-icon-btn brtop-icon-button ${esc(extraClass)}" type="button" data-action="${esc(action)}" title="${esc(label)}" aria-label="${esc(label)}"${attrText ? ' ' + attrText : ''}>
                 ${iconHtml(icon)}
                 <span class="brtop-button-label">${esc(label)}</span>
             </button>

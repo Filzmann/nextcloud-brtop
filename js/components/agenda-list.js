@@ -46,7 +46,7 @@
                             <small>${esc(kind + legal)}</small>
                             ${details}
                         </div>
-                        <div class="brtop-top-actions">
+                        <div class="brtop-top-actions flz-buttonset">
                             ${editing ? '' : buttonPresetHtml('editTop', { 'data-top-id': top.id })}
                             ${buttonPresetHtml('moveTopUp', { 'data-top-id': top.id, 'data-direction': 'up' })}
                             ${buttonPresetHtml('moveTopDown', { 'data-top-id': top.id, 'data-direction': 'down' })}

@@ -87,7 +87,7 @@ Beschluesse:
 
 
 - Dieses Verzeichnis ist ein eigenstaendiges Git-Repository fuer die BR-App `brtop`.
-- Andere eigene Nextcloud-Apps, zum Beispiel `adplaner`, leben in eigenen Repositories.
+- Andere eigene Nextcloud-Apps, zum Beispiel `flzplaner`, leben in eigenen Repositories.
 - Diese Datei und lokal referenzierte Skills bilden bei einem direkten Start in diesem Repository die vollständige Repository-Steuerung.
 - Fuer Git-, Sandbox-, DDEV-/`occ`-Sicherheit, Verifikation und Learning Candidates gilt der lokal mitgefuehrte Skill `work-in-nextcloud-app`; die folgenden BRTop-Regeln und Pruefungen ergaenzen ihn.
 
@@ -98,9 +98,9 @@ Parent-Unterverzeichnis `nextcloud-dev` gesteuert. Bei einem eigenständigen
 Checkout ist der lokale DDEV-Pfad zuerst anhand der realen Umgebung zu
 ermitteln.
 
-BRTop nutzt gemeinsame Basisbausteine aus der Hilfsapp `localbase`. In der lokalen Nextcloud muss `localbase` aktiviert sein, bevor BRTop vollstaendig lauffaehig ist.
+BRTop nutzt gemeinsame Basisbausteine aus `flz_shared` (app-lokal gebündelt) und die öffentlichen V1-Verträge von `flz_organization`. `localbase` wurde am 2026-11-28 aufgelöst und ist keine Laufzeitabhängigkeit.
 
-Der versionierte BR-Gruppenvertrag in LocalBase ist die einzige Laufzeitquelle
+Der kanonische BR-Gruppenvertrag (flz_organization, Erkennung über `BrRoleGroupDetector` aus flz_shared) ist die einzige Laufzeitquelle
 für Mitglieder-, Vorsitz- und Stellvertretungsgruppe. Vorsitzende und
 Stellvertretungen müssen zugleich Mitglieder der konfigurierten
 Mitgliedergruppe sein; fehlende, beschädigte oder widersprüchliche Verträge
@@ -110,7 +110,7 @@ Neue lokale BRTop-Demokonten verwenden `Benutzername = Passwort`.
 
 Wichtige Pruefungen:
 
-    ddev exec -d /var/www/html/html php occ app:list | grep -i localbase
+    ddev exec -d /var/www/html/html php occ app:list | grep -i flz_organization
     ddev exec -d /var/www/html/html php occ status
     ddev exec -d /var/www/html/html php occ app:list
     ddev exec -d /var/www/html/html php occ upgrade
@@ -126,7 +126,7 @@ Wichtige Pruefungen:
   Konfiguration, Agenda-Templates, Ladungssnapshots und Dokumentmetadaten.
 - App-spezifische Dokument- und BR-Fachlogik bleibt in BRTop; gemeinsame
   Bausteine wandern erst bei mindestens zwei semantisch gleichen, testbaren
-  Nutzungen nach LocalBase.
+  Nutzungen nach `flz_shared`.
 - Der öffentliche Privacy-V1-Provider projiziert nur explizit per
   Nextcloud-UID zuordenbare Metadaten. Datei- und Anhangpfade, Dateiinhalte,
   TOP-, Protokoll- und Beschlussinhalte sowie unsichere Freitexttreffer sind
@@ -148,7 +148,7 @@ Wichtige Pruefungen:
 - Das Template bindet das zentrale OrgSuite-Menue mit `data-suite="br"` und `data-current-app="brtop"` ein.
 - BR- und Sitzungsrechte bleiben ausschliesslich serverseitig im BRTop; Menuesichtbarkeit ist keine Berechtigung.
 - Native Nextcloud-Administration erteilt keinen fachlichen BRTop-Vollzugriff. Er setzt pro Administrationskonto eine aktive, app-lokale Freigabe von höchstens 24 Stunden voraus; Beginn, geplantes Ende und Widerruf bleiben historisch protokolliert. Der aktuelle BR-Vorsitz sowie aktuelle BR-Mitglieder mit einer durch den Vorsitz explizit zugewiesenen persönlichen BR-Datenschutzberechtigung lesen die Historie und erteilen oder widerrufen Freigaben in der BRTop-Fachoberfläche.
-- Die persönliche BR-Datenschutzberechtigung darf ausschließlich aktuellen Mitgliedern des kanonischen LocalBase-BR-Vertrags zugewiesen werden, verliert ohne Mitgliedschaft sofort ihre Wirkung und erlaubt keine Weiterdelegation. Ein fehlender Vollzugriff wird nur dem betroffenen Administrationskonto angezeigt; ein direkter Link zur Freigabesteuerung erscheint ausschließlich, wenn dasselbe Konto die Freigaben fachlich verwalten darf. Änderungen an Freigabehistorie oder BRTop-Rechten werden gleichzeitig im PersonalDataProvider und PermissionProvider nachgeführt.
+- Die persönliche BR-Datenschutzberechtigung darf ausschließlich aktuellen Mitgliedern des kanonischen BR-Gruppenvertrags (flz_organization) zugewiesen werden, verliert ohne Mitgliedschaft sofort ihre Wirkung und erlaubt keine Weiterdelegation. Ein fehlender Vollzugriff wird nur dem betroffenen Administrationskonto angezeigt; ein direkter Link zur Freigabesteuerung erscheint ausschließlich, wenn dasselbe Konto die Freigaben fachlich verwalten darf. Änderungen an Freigabehistorie oder BRTop-Rechten werden gleichzeitig im PersonalDataProvider und PermissionProvider nachgeführt.
 
 
 ## Tests
@@ -158,8 +158,8 @@ Vor groesseren Refactorings zuerst Charakterisierungstests fuer das bestehende g
 - Tests sind Teil der Architekturarbeit und kein optionaler Nachtrag. Neue oder refaktorierte BRTop-Fachlogik bekommt passende Charakterisierungs-, Unit-, Contract- oder Smoke-Tests, bevor darauf weiter aufgebaut wird.
 - Schnelle PHP-Suite: `php tests/run.php`
 - Schnelle JavaScript-Suite: `node tests/run-js.mjs`
-- Nach LocalBase-Aenderungen mindestens die betroffenen BRTop-Smoke-/Contract-Tests laufen lassen.
-- Gemeinsame LocalBase-Test-Helper nutzen, wenn dadurch echte Setup-Duplizierung verschwindet, ohne die Lesbarkeit des einzelnen Tests zu verschlechtern.
+- Nach Aenderungen am BR-Gruppenvertrag (flz_shared/flz_organization) mindestens die betroffenen BRTop-Smoke-/Contract-Tests laufen lassen.
+- Gemeinsame Test-Harness-Helper aus dem Parent (`test-harness/`) nutzen, wenn dadurch echte Setup-Duplizierung verschwindet, ohne die Lesbarkeit des einzelnen Tests zu verschlechtern.
 - Bei Controller-, DI-, Migrations- oder Nextcloud-Container-Aenderungen zusaetzlich gezielte DDEV-/`occ`-Checks ausfuehren.
 
 Wichtige lokale Pruefungen:
@@ -255,6 +255,9 @@ keinen bereits betriebenen Bestand mit zu erhaltendem Upgradepfad. STAGING
 ist eine wegwerfbare Entwicklungs- und Integrationsumgebung und darf im
 konkret beauftragten Reinstall vollständig neu aufgebaut werden. Wenige
 externe Testnutzer ändern diese Einordnung nicht.
+Klarstellung (2026-12-19): „Kein PROD" bezieht sich auf die Entwicklungsphase
+dieses Workspaces. Davon unberührt sind freigegebene Store-Apps, die gemäß
+ADR 0005 Production sind und produktive Instanzen betreiben.
 
 Vor einer Datenmigration, Legacy-Unterstützung, Compatibility Layer,
 Deprecated API, Dual-Read/Dual-Write, einem Altschema-Fallback, Übergangsformat

@@ -4,7 +4,15 @@ declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
 $adminTemplate = (string) file_get_contents($root . '/templates/admin.php');
-$appTemplate = (string) file_get_contents($root . '/templates/index.php');
+$appTemplate = (string) \OCA\BrTop\Tests\brtop_template_source($root);
+// Das Admin-Access-Overlay wird als shared UI-Element (flz_shared) gerendert;
+// die Overlay-internen Marker werden am gerenderten Partial geprueft.
+require_once $root . '/vendor/flz-shared/php/vendor/autoload.php';
+$_['showMissingAdminGrant'] = true;
+$_['canManageAdminAccess'] = true;
+ob_start();
+require $root . '/templates/partials/frontend/admin-access-overlay.php';
+$overlayHtml = (string) ob_get_clean();
 $accessScript = is_file($root . '/js/admin-access.js') ? (string) file_get_contents($root . '/js/admin-access.js') : '';
 $bundleOverlay = is_file($root . '/js/shared/overlay.js') ? (string) file_get_contents($root . '/js/shared/overlay.js') : '';
 $pageController = (string) file_get_contents($root . '/lib/Controller/PageController.php');
@@ -13,7 +21,7 @@ $routes = (string) file_get_contents($root . '/appinfo/routes.php');
 
 // Die Freigabesteuerung bleibt eine rollenabhängige Fachapp-Steuerung und liegt nicht im technischen Adminbereich.
 foreach (['brtop-full-access-form', 'brtop-full-access-enabled', 'brtop-full-access-history', 'Maximal 24 Stunden'] as $contract) {
-    if (!str_contains($appTemplate, $contract)) {
+    if (!str_contains($overlayHtml, $contract)) {
         throw new RuntimeException("Rollenabhängige Fachapp-Steuerung fehlt: {$contract}");
     }
     if (str_contains($adminTemplate, $contract)) {
@@ -28,6 +36,12 @@ foreach ([
     'role="dialog"',
     'aria-modal="true"',
     'brtop-admin-access-overlay-close',
+] as $contract) {
+    if (!str_contains($overlayHtml, $contract)) {
+        throw new RuntimeException("Overlay-Vertrag fehlt im gerenderten Overlay: {$contract}");
+    }
+}
+foreach ([
     'id="brtop-admin-access-warning"',
     'aria-haspopup="dialog"',
     'aria-controls="' . $overlayId . '"',
@@ -43,9 +57,9 @@ if (str_contains($appTemplate, '<details class="brtop-admin-access-warning"')) {
 if (str_contains($appTemplate, 'target="_blank"')) {
     throw new RuntimeException('Veralteter Verweis "Freigabesteuerung in neuem Tab öffnen" ist noch vorhanden.');
 }
-$overlayPos = strpos($appTemplate, 'id="' . $overlayId . '"');
-$sectionPos = strpos($appTemplate, 'id="brtop-full-access"');
-$warningPos = strpos($appTemplate, 'Kein zeitlich begrenzter fachlicher Vollzugriff aktiv.');
+$overlayPos = strpos($overlayHtml, 'id="' . $overlayId . '"');
+$sectionPos = strpos($overlayHtml, 'id="brtop-full-access"');
+$warningPos = strpos($overlayHtml, 'Kein zeitlich begrenzter fachlicher Vollzugriff aktiv.');
 if ($overlayPos === false || $sectionPos === false || $warningPos === false || !($overlayPos < $sectionPos) || !($overlayPos < $warningPos)) {
     throw new RuntimeException('Warnung und Freigabesteuerung liegen nicht innerhalb des Overlays.');
 }
@@ -64,8 +78,11 @@ foreach (['AdminAccessOverlay', 'Overlay', 'Escape', 'aria-expanded', 'flz-share
 if (!str_contains($appTemplate, "script('brtop', 'shared/overlay')")) {
     throw new RuntimeException('Das Template lädt die gemeinsame Overlay-Komponente nicht app-lokal.');
 }
-if (!str_contains($appTemplate, 'class="flz-shared-overlay"') || !str_contains($appTemplate, 'class="flz-shared-warn-trigger"')) {
-    throw new RuntimeException('Overlay und Warn-Icon verwenden nicht die gemeinsamen Klassen.');
+if (!str_contains($appTemplate, 'class="flz-shared-warn-trigger"')) {
+    throw new RuntimeException('Das Warn-Icon verwendet nicht die gemeinsame Klasse.');
+}
+if (!str_contains($overlayHtml, 'class="flz-shared-overlay"')) {
+    throw new RuntimeException('Overlay verwendet nicht die gemeinsame Klasse (fehlt im gerenderten Overlay: class="flz-shared-overlay")');
 }
 
 // Rollenprojektion und serverseitige Zugriffsgrenzen bleiben unverändert.

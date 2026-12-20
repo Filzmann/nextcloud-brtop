@@ -1,27 +1,15 @@
 #brtop-app {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    min-height: 0;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 24px;
     padding-bottom: 120px;
-    background: var(--color-main-background);
 }
 
 .brtop-title-row { display: flex; align-items: center; gap: 8px; }
 .brtop-title-row h1 { margin: 0; }
-.brtop-tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--color-border); }
-.brtop-tabs [role="tab"] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; }
-.brtop-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--color-primary-element); font-weight: 600; }
-.brtop-tabs [role="tab"]:focus-visible { outline: 3px solid var(--color-primary-element); outline-offset: 2px; }
 .brtop-settings-panel { display: grid; gap: 16px; }
 #brtop-br-dpo-member-select { width: min(100%, 34rem); min-height: 10rem; display: block; margin: 6px 0; }
 
 .brtop-document-configuration { max-width: 960px; }
-.brtop-document-configuration__card { margin-top: 20px; padding: 18px; border: 1px solid var(--color-border); border-radius: var(--border-radius-large); background: var(--color-main-background); }
+.brtop-document-configuration__card { margin-top: 20px; padding: 18px; border-radius: var(--border-radius-large); }
 .brtop-document-configuration__card label { display: block; margin-top: 12px; font-weight: 600; }
 .brtop-document-configuration__card input,
 .brtop-document-configuration__card textarea { box-sizing: border-box; width: 100%; max-width: 100%; margin-top: 4px; }
@@ -31,8 +19,6 @@
 .brtop-document-template-preview { min-height: 2.5rem; margin-top: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius); white-space: pre-wrap; }
 
 .brtop-card {
-    background: var(--color-main-background);
-    border: 1px solid var(--color-border);
     border-radius: 8px;
     padding: 18px;
     margin-bottom: 18px;
@@ -95,11 +81,10 @@
     margin-top: 0;
 }
 
-.brtop-icon-button {
-    display: inline-flex;
+/* Basis (display/align/justify/padding:0/cursor, focus-visible outline, danger-Farbe)
+   kommt aus flz-icon-btn (flz_shared browser 0.7.0); hier nur app-spezifische Overrides. */
+.flz-icon-btn.brtop-icon-button {
     position: relative;
-    align-items: center;
-    justify-content: center;
     gap: 6px;
     min-height: 34px;
     min-width: 34px;
@@ -118,11 +103,6 @@
 
 .brtop-icon-button-primary {
     font-weight: 700;
-}
-
-.brtop-icon-button-danger:hover,
-.brtop-icon-button-danger:focus-visible {
-    color: var(--color-error);
 }
 
 .brtop-icon {
@@ -200,10 +180,6 @@
     margin-right: 0;
 }
 
-.brtop-table-wrap {
-    overflow-x: auto;
-}
-
 .brtop-persistent-scroll-track {
     box-sizing: border-box;
     height: 18px;
@@ -267,8 +243,6 @@
 }
 
 .brtop-session-table {
-    width: 100%;
-    border-collapse: collapse;
     margin-top: 14px;
 }
 
@@ -276,7 +250,6 @@
 .brtop-session-table td {
     border-bottom: 1px solid var(--color-border);
     padding: 10px 8px;
-    text-align: left;
     vertical-align: middle;
 }
 
@@ -504,9 +477,7 @@
     flex-direction: column;
     width: min(1100px, 100%);
     min-height: 0;
-    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: var(--color-main-background);
     box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
 }
 

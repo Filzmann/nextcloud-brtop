@@ -23,7 +23,22 @@ class DemoDataService {
 
     public function seedForOwner(string $uid): array {
         $demoUsers = $this->demoUserProvisioningService->ensureDemoUsers();
+        $meeting = $this->createDemoMeetingForOwner($uid);
 
+        return [
+            'meetingId' => $meeting['meetingId'],
+            'demoUsers' => $demoUsers,
+            'demoCouncil' => $this->rosterService->demoCouncil(),
+        ];
+    }
+
+    /**
+     * Erzeugt die synthetische Demo-Sitzung inkl. Demo-TOPs für ein Konto (z. B. das
+     * flz-demo-brtop-Demokonto des DC-01-Demo-Packs). Legt selbst keine Demokonten an.
+     *
+     * @return array{meetingId:int,tops:int}
+     */
+    public function createDemoMeetingForOwner(string $uid): array {
         $meetingId = $this->meetingService->create(
             $uid,
             $this->t('Ordentliche BR-Sitzung'),
@@ -34,6 +49,7 @@ class DemoDataService {
             ''
         );
 
+        $tops = 0;
         foreach ($this->demoAgendaItems() as $item) {
             $this->agendaMutationService->addItem(
                 $meetingId,
@@ -50,13 +66,10 @@ class DemoDataService {
                 '',
                 $item['requiresResolution'] ? 1 : 0
             );
+            $tops++;
         }
 
-        return [
-            'meetingId' => $meetingId,
-            'demoUsers' => $demoUsers,
-            'demoCouncil' => $this->rosterService->demoCouncil(),
-        ];
+        return ['meetingId' => $meetingId, 'tops' => $tops];
     }
 
     private function demoAgendaItems(): array {

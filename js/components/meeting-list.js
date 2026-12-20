@@ -25,8 +25,8 @@
         `).join('');
 
         return `
-            <div class="brtop-table-wrap" data-persistent-horizontal-scroll>
-                <table class="brtop-session-table">
+            <div class="brtop-table-wrap flz-table-wrap" data-persistent-horizontal-scroll>
+                <table class="brtop-session-table flz-table">
                     <thead>
                         <tr>
                             <th>${translate('brtop', translate('brtop', 'Datum'))}</th>

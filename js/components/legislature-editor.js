@@ -74,14 +74,14 @@
                     ${input(`leg-list-${listIndex}-seats`, 'Gewonnene Sitze', list.seat_count, 'number', `min="0" data-list-field="seat_count" ${locked ? 'disabled' : 'required'}`)}
                     ${input(`leg-list-${listIndex}-votes`, translate('brtop', translate('brtop', 'Gültige Listenstimmen')), list.vote_count, 'number', `min="0" data-list-field="vote_count" ${locked ? 'disabled' : 'required'}`)}
                 </div>
-                <div class="brtop-table-wrap" data-persistent-horizontal-scroll>
-                    <table>
+                <div class="brtop-table-wrap flz-table-wrap" data-persistent-horizontal-scroll>
+                    <table class="flz-table">
                         <caption>Mitglieder der ${esc(list.name || `Vorschlagsliste ${listIndex + 1}`)}</caption>
                         <thead><tr><th scope="col">UID</th><th scope="col">Name</th><th scope="col">E-Mail</th><th scope="col">Geschlecht</th><th scope="col">Rolle</th><th scope="col">Rang</th><th scope="col">Aktion</th></tr></thead>
                         <tbody>${members || '<tr><td colspan="7">' + translate('brtop', translate('brtop', 'Noch keine Mitglieder eingetragen.')) + '</td></tr>'}</tbody>
                     </table>
                 </div>
-                ${locked ? '' : `<div class="brtop-actions"><button type="button" data-action="add-member" data-list-index="${listIndex}">${translate('brtop', translate('brtop', 'Mitglied hinzufügen'))}</button><button type="button" data-action="remove-list" data-list-index="${listIndex}">${translate('brtop', translate('brtop', 'Liste entfernen'))}</button></div>`}
+                ${locked ? '' : `<div class="brtop-actions flz-buttonset"><button type="button" data-action="add-member" data-list-index="${listIndex}">${translate('brtop', translate('brtop', 'Mitglied hinzufügen'))}</button><button type="button" data-action="remove-list" data-list-index="${listIndex}">${translate('brtop', translate('brtop', 'Liste entfernen'))}</button></div>`}
             </fieldset>`;
     }
 
@@ -110,8 +110,8 @@
                 </div>
                 <div id="legislature-lists">${(data.lists || []).map((list, index) => listCard(list, index, locked)).join('')}</div>
                 ${locked
-                    ? '<div class="brtop-actions"><button type="button" data-action="new-legislature">' + translate('brtop', translate('brtop', 'Neue Legislatur als Entwurf vorbereiten')) + '</button></div>'
-                    : '<div class="brtop-actions"><button type="button" data-action="add-list">' + translate('brtop', translate('brtop', 'Vorschlagsliste hinzufügen')) + '</button><button class="primary" type="submit">' + translate('brtop', translate('brtop', 'Entwurf speichern')) + '</button>' + (data.id ? '<button type="button" data-action="activate-legislature">Legislatur aktivieren und versiegeln</button>' : '') + '</div>'}
+                    ? '<div class="brtop-actions flz-buttonset"><button type="button" data-action="new-legislature">' + translate('brtop', translate('brtop', 'Neue Legislatur als Entwurf vorbereiten')) + '</button></div>'
+                    : '<div class="brtop-actions flz-buttonset"><button type="button" data-action="add-list">' + translate('brtop', translate('brtop', 'Vorschlagsliste hinzufügen')) + '</button><button class="primary" type="submit">' + translate('brtop', translate('brtop', 'Entwurf speichern')) + '</button>' + (data.id ? '<button type="button" data-action="activate-legislature">Legislatur aktivieren und versiegeln</button>' : '') + '</div>'}
             </form>`;
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\AppInfo;
 
+use OCA\BrTop\Listener\DemoContentStateChangedListener;
 use OCA\BrTop\Listener\StandaloneNavigationListener;
 use OCA\BrTop\Middleware\BrAccessMiddleware;
 use OCA\BrTop\Privacy\BrTopPrivacyProviderListener;
@@ -22,6 +23,7 @@ use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManager;
 use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessManagerPolicy;
 use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessRepositoryInterface;
 use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
+use OCA\BrTop\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
@@ -48,6 +50,8 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, BrTopPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, BrTopProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, BrTopPermissionProviderListener::class);
+        // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
+        $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerServiceAlias(BrTopPermissionSourceInterface::class, NextcloudBrTopPermissionSource::class);
         // App-lokaler Admin-Vollzugriff (ADR 0004) kommt aus dem Kategorie-A-Bundle;
         // Tabelle bleibt app-lokal konfiguriert, die Manager-Policy ist die app-eigene
