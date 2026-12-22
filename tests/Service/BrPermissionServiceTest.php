@@ -102,7 +102,7 @@ namespace OCA\BrTop\Tests {
     assertSameValue(false, $permissions->has('dpo', BrPermissionService::BR_DPO_ASSIGN), 'Zugewiesene BR-Datenschutzrolle darf sich nicht selbst weiterdelegieren.');
 
     $assignments->replace('chair', ['dpo']);
-    assertSameValue(true, $groups->isInGroup('dpo', 'br_dpo'), 'Die BR-Datenschutzberechtigung muss in der nativen Gruppe br_dpo liegen (SSOT), nicht in einer App-UID-Liste.');
+    assertSameValue(true, $groups->isInGroup('dpo', 'Datenschutzbeauftragte'), 'Die BR-Datenschutzberechtigung muss in der gemeinsamen nativen Gruppe Datenschutzbeauftragte liegen (SSOT), nicht in einer App-UID-Liste.');
     assertSameValue(false, isset($config->values['br_dpo_permission_uids']), 'Die alte UID-Liste darf nicht mehr geschrieben werden.');
     assertSameValue(true, $permissions->has('dpo', BrPermissionService::ADMIN_ACCESS_MANAGE), 'Explizit berechtigtes BR-Mitglied muss Adminfreigaben verwalten dürfen.');
     $before = $config->writes;

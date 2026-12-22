@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Gruppen-Vereinheitlichung (2026-12-22): Default der BR-Datenschutzgruppe in `BrDpoAssignmentService` von `br_dpo` auf die gemeinsame Gruppe `Datenschutzbeauftragte` umgestellt (wie `flz_dpa` und `flz_data_protection`); AppConfig `br_dpo_group` bleibt überschreibbar. Test `BrPermissionServiceTest` entsprechend angepasst; PHP-Suite grün.
+
 - FR-02 Teil 4 (2026-12-20): Öffentlicher V1-Handshake vollständig — neue `lib/PublicApi/V1/Contract.php` (APP_ID/VERSION `1.0`/`supports()`), `ProductFamilyCapability` deklariert additiv `version = Contract::VERSION`; bestehende Vertragskonstanten (`CONTRACT_VERSION`) an `Contract::VERSION` gekoppelt. Test: `tests/Contract/ProductFamilyCapabilityV1ContractTest.php` (Handshake, Version im Payload, exakte V1-Schlüsselmenge); PHP-Suite grün.
 
 - BR-Gruppen-Erkennung: Fallback ohne Vertrags-Snapshot nutzt den kanonischen `BrRoleGroupDetector` (flz_shared 0.6.0) — vorhandene passende Gruppen (z. B. „BR-Mitglieder“/„Betriebsrat*“) werden erkannt und wiederverwendet, statt Duplikate anzulegen; Legacy-Mitgliedergruppe und Defaults nur als Fallback. Vendor-Bundle auf 0.6.0 aktualisiert. Erweiterter `BrGroupsServiceSmokeTest`.
