@@ -59,6 +59,8 @@ namespace OCA\BrTop\Tests {
         'activateLegislature' => BrPermissionService::LEGISLATURE_MANAGE,
         'absenceSuggestions' => BrPermissionService::ABSENCE_CONFIRM,
         'saveConfirmedAbsences' => BrPermissionService::ABSENCE_CONFIRM,
+        'monatsgespraech' => BrPermissionService::SESSION_READ,
+        'monatsgespraechMog' => BrPermissionService::SESSION_MANAGE,
     ];
     foreach ($expected as $method => $permission) {
         $middleware->beforeController($controller, $method);

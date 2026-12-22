@@ -2,11 +2,48 @@
     const translate = typeof t === 'function' ? t : (_app, text, params) => Object.entries(params || {}).reduce((s, [k, v]) => s.split('{' + k + '}').join(String(v)), text)
     const {
         esc,
+        fmtDate,
         agendaKindLabel,
         agendaNumber,
         buttonPresetHtml,
         showError
     } = window.BRTop.ui;
+
+    const MOG_TOP_TYPES = ['consultation_report', 'sprechstunden'];
+
+    function isMogTop(top) {
+        return MOG_TOP_TYPES.includes(top && top.type ? top.type : '');
+    }
+
+    function mogButtonHtml(typ, id) {
+        return `<button type="button" class="brtop-mog-entmarken" data-action="mog-entmarken" data-typ="${esc(typ)}" data-id="${esc(String(id))}" title="${esc(translate('brtop', translate('brtop', 'MoG-Markierung entfernen')))}">${esc(translate('brtop', translate('brtop', 'MoG')))}</button>`;
+    }
+
+    function mogSectionHtml(mog) {
+        if (!mog) {
+            return `<section class="brtop-mog"><h4>${esc(translate('brtop', translate('brtop', 'Monatsgespräch (MoG)')))}</h4><p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Die MoG-Liste wird geladen …')))}</p></section>`;
+        }
+        if (mog.load_error === true) {
+            return `<section class="brtop-mog"><h4>${esc(translate('brtop', translate('brtop', 'Monatsgespräch (MoG)')))}</h4><p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Die MoG-Liste konnte nicht geladen werden.')))}</p></section>`;
+        }
+        if (mog.provider_available === false) {
+            return `<section class="brtop-mog"><h4>${esc(translate('brtop', translate('brtop', 'Monatsgespräch (MoG)')))}</h4><p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Sprechstundenbuch nicht verfügbar — die MoG-Liste ist leer.')))}</p></section>`;
+        }
+        const liste = mog.monatsgespraech || { eintraege: [], faelle: [] };
+        const eintraege = Array.isArray(liste.eintraege) ? liste.eintraege : [];
+        const faelle = Array.isArray(liste.faelle) ? liste.faelle : [];
+        const eintragLi = eintraege.map(e => `<li><strong>${esc(fmtDate(e.date || ''))}</strong> ${esc(e.kurzinhalt || '')} ${mogButtonHtml('eintrag', e.id)}</li>`).join('');
+        const fallLi = faelle.map(f => `<li><strong>${esc(fmtDate(f.date || ''))}</strong> ${esc(f.thema || '')}${f.kontakt_name ? ` (${esc(f.kontakt_name)})` : ''} ${mogButtonHtml('fall', f.id)}</li>`).join('');
+
+        return `<section class="brtop-mog">
+            <h4>${esc(translate('brtop', translate('brtop', 'Monatsgespräch (MoG)')))}</h4>
+            <p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Für das Monatsgespräch zwischen BR und Geschäftsführung markierte Einträge und Einzelfälle aus dem Sprechstundenbuch.')))}</p>
+            <h5>${esc(translate('brtop', translate('brtop', 'Markierte Einträge')))}</h5>
+            ${eintragLi ? `<ul class="brtop-mog-liste">${eintragLi}</ul>` : `<p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Keine markierten Einträge.')))}</p>`}
+            <h5>${esc(translate('brtop', translate('brtop', 'Markierte Einzelfälle')))}</h5>
+            ${fallLi ? `<ul class="brtop-mog-liste">${fallLi}</ul>` : `<p class="brtop-meta">${esc(translate('brtop', translate('brtop', 'Keine markierten Einzelfälle.')))}</p>`}
+        </section>`;
+    }
 
     function protocolBlockHtml(top, block) {
         const content = block && typeof block.content === 'string' ? block.content : '';
@@ -31,7 +68,7 @@
         `;
     }
 
-    function protocolEditorHtml(tops) {
+    function protocolEditorHtml(tops, mog) {
         if (tops.length === 0) {
             return '<p>' + translate('brtop', translate('brtop', 'Für diese Sitzung gibt es noch keine TOPs.')) + '</p>';
         }
@@ -44,6 +81,7 @@
             const kind = typeof top.kindLabel === 'function'
                 ? top.kindLabel()
                 : agendaKindLabel(top.agenda_item_kind, top.requires_resolution, top.resolution_count);
+            const mogSection = isMogTop(top) ? mogSectionHtml(mog) : '';
 
             return `
                 <div class="brtop-protocol-top">
@@ -53,6 +91,7 @@
                     </h3>
                     <p class="brtop-meta">${esc(kind)}</p>
                     <div class="brtop-block-list">${blockList}</div>
+                    ${mogSection}
                     ${buttonPresetHtml('addProtocolBlock', { 'data-top-id': top.id })}
                 </div>
             `;
@@ -62,6 +101,23 @@
     function createController({ byId, repository, getMeetingId, loadState, render }) {
         let lastAddedProtocolBlockId = null;
         const pendingSaves = new WeakMap();
+
+        async function entmarkeMog(button) {
+            const typ = button.getAttribute('data-typ');
+            const id = Number(button.getAttribute('data-id'));
+            if (!['eintrag', 'fall'].includes(typ) || !Number.isInteger(id) || id <= 0) {
+                return;
+            }
+            button.disabled = true;
+            try {
+                await repository.setMogMarkierung(getMeetingId(), typ, id, false);
+                await loadState();
+                render();
+            } catch (e) {
+                button.disabled = false;
+                showError(e, translate('brtop', translate('brtop', 'MoG-Markierung konnte nicht entfernt werden.')));
+            }
+        }
 
         function afterRender() {
             const editor = byId('protocol-editor');
@@ -142,7 +198,15 @@
 
         function init() {
             byId('protocol-editor').addEventListener('click', async (event) => {
-                const button = event.target instanceof Element ? event.target.closest('button[data-action="add-protocol-block"]') : null;
+                if (!(event.target instanceof Element)) {
+                    return;
+                }
+                const mogButton = event.target.closest('button[data-action="mog-entmarken"]');
+                if (mogButton) {
+                    await entmarkeMog(mogButton);
+                    return;
+                }
+                const button = event.target.closest('button[data-action="add-protocol-block"]');
                 if (!button) {
                     return;
                 }

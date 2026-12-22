@@ -20,6 +20,7 @@ use OCA\BrTop\Service\MeetingStateService;
 use OCA\BrTop\Service\LegislatureService;
 use OCA\BrTop\Service\ProtocolBlockService;
 use OCA\BrTop\Service\ProtocolPreparationService;
+use OCA\BrTop\Service\SprechstundenberichtGateway;
 use OCA\BrTop\Service\BrPermissionService;
 use OCA\BrTop\Vendor\Filzmann\Shared\Controller\ApiResponder;
 use OCP\AppFramework\Controller;
@@ -46,6 +47,7 @@ class ApiController extends Controller {
         private LegislatureService $legislatureService,
         private MeetingAbsenceService $meetingAbsenceService,
         private BrAccessService $accessService,
+        private SprechstundenberichtGateway $sprechstundenberichtGateway,
         private ApiResponder $responder,
         private ?IL10N $l10n = null) {
         parent::__construct(Application::APP_ID, $request);
@@ -122,6 +124,62 @@ class ApiController extends Controller {
             ['legislature_id' => $legislatureId],
             $this->t('Die Legislatur konnte nicht aktiviert werden.')
         );
+    }
+
+    /**
+     * MoG-Liste (Monatsgespräch BR/GF) zu einer Sitzung: die im Sprechstundenbuch
+     * mit MoG markierten Einträge und Einzelfälle als Vorbereitung auf das
+     * Monatsgespräch. Fail-closed: ohne Provider-App bleibt die Liste leer.
+     */
+    #[NoAdminRequired]
+    #[NoCSRFRequired]
+    public function monatsgespraech(int $meetingId): DataResponse {
+        $uid = $this->uid();
+        $meeting = $this->meetingService->assertMeetingExists($meetingId);
+        $liste = $this->sprechstundenberichtGateway->monatsgespraechListe($uid);
+        return new DataResponse([
+            'ok' => true,
+            'meeting_id' => $meetingId,
+            'meeting_type' => $meeting->meetingType,
+            'provider_available' => $liste !== null,
+            'monatsgespraech' => $liste ?? ['eintraege' => [], 'faelle' => []],
+        ]);
+    }
+
+    /**
+     * MoG-Markierung (Monatsgespräch BR/GF) in der Sitzung setzen oder entfernen
+     * (im TOP „Bericht aus den Sprechstunden“): delegiert fail-closed an den
+     * öffentlichen V1-Vertrag des Sprechstundenbuchs. Schreiben erfordert
+     * CSRF-Schutz und SESSION_MANAGE (siehe BrAccessMiddleware).
+     */
+    #[NoAdminRequired]
+    public function monatsgespraechMog(int $meetingId): DataResponse {
+        $uid = $this->uid();
+        $this->meetingService->assertMeetingExists($meetingId);
+        $typ = $this->request->getParam('typ');
+        $id = $this->request->getParam('id');
+        $mog = $this->request->getParam('mog');
+        if (!in_array($typ, ['eintrag', 'fall'], true) || !is_numeric($id) || !is_bool($mog))
+        {
+            return new DataResponse([
+                'ok' => false,
+                'error' => $this->t('typ, id und mog (true/false) sind erforderlich.'),
+            ], Http::STATUS_UNPROCESSABLE_ENTITY);
+        }
+        $result = $this->sprechstundenberichtGateway->setMogMarkierung($uid, $typ, (int)$id, $mog);
+        if ($result === null)
+        {
+            return new DataResponse([
+                'ok' => false,
+                'provider_available' => false,
+                'error' => $this->t('Die MoG-Markierung konnte nicht geändert werden.'),
+            ], Http::STATUS_BAD_GATEWAY);
+        }
+        return new DataResponse([
+            'ok' => true,
+            'meeting_id' => $meetingId,
+            'mog' => $result,
+        ]);
     }
 
     #[NoAdminRequired]
