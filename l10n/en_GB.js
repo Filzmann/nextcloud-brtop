@@ -1,6 +1,7 @@
 OC.L10N.register(
     "brtop",
     {
+    "Einstellungen": "Settings",
     " Beschlüsse vorgesehen]" : " resolutions planned]",
     " Sitze)" : " seats)",
     " Sitzen sichergestellt" : " seats secured",
