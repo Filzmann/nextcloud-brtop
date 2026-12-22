@@ -1,6 +1,7 @@
 OC.L10N.register(
     "brtop",
     {
+  "Einstellungen": "Einstellungen",
   " Beschlüsse vorgesehen]": " Beschlüsse vorgesehen]",
   " Sitze)": " Sitze)",
   " Sitzen sichergestellt": " Sitzen sichergestellt",
@@ -516,6 +517,20 @@ OC.L10N.register(
     "TOPs:" : "TOPs:",
     "Damit ist die Zustimmung verweigert / nicht verweigert. Es geht ein Schreiben / kein Schreiben an GF." : "Damit ist die Zustimmung verweigert / nicht verweigert. Es geht ein Schreiben / kein Schreiben an GF.",
     "Damit ist die Dringlichkeit bestritten / nicht bestritten. Es geht ein Schreiben / kein Schreiben an GF." : "Damit ist die Dringlichkeit bestritten / nicht bestritten. Es geht ein Schreiben / kein Schreiben an GF.",
-    "Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF." : "Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF."
+    "Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF." : "Damit ist der beabsichtigten Kündigung widersprochen / nicht widersprochen. Es geht ein Schreiben / kein Schreiben an GF.",
+    "Monatsgespräch (MoG)" : "Monatsgespräch (MoG)",
+    "Für das Monatsgespräch zwischen BR und Geschäftsführung markierte Einträge und Einzelfälle aus dem Sprechstundenbuch." : "Für das Monatsgespräch zwischen BR und Geschäftsführung markierte Einträge und Einzelfälle aus dem Sprechstundenbuch.",
+    "Die MoG-Liste wird geladen …" : "Die MoG-Liste wird geladen …",
+    "Sprechstundenbuch nicht verfügbar — die MoG-Liste ist leer." : "Sprechstundenbuch nicht verfügbar — die MoG-Liste ist leer.",
+    "Markierte Einträge" : "Markierte Einträge",
+    "Markierte Einzelfälle" : "Markierte Einzelfälle",
+    "Keine markierten Einträge." : "Keine markierten Einträge.",
+    "Keine markierten Einzelfälle." : "Keine markierten Einzelfälle.",
+    "Die MoG-Liste konnte nicht geladen werden." : "Die MoG-Liste konnte nicht geladen werden.",
+    "MoG-Markierung entfernen" : "MoG-Markierung entfernen",
+    "MoG-Markierung konnte nicht entfernt werden." : "MoG-Markierung konnte nicht entfernt werden.",
+    "MoG" : "MoG",
+    "typ, id und mog (true/false) sind erforderlich." : "typ, id und mog (true/false) sind erforderlich.",
+    "Die MoG-Markierung konnte nicht geändert werden." : "Die MoG-Markierung konnte nicht geändert werden.",
 }
 );

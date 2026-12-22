@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OCA\BrTop\AppInfo;
 
+use OCA\BrTop\Listener\SuiteViewListener;
+use OCA\OrgSuite\PublicApi\V1\RegisterSuiteViewProvidersEvent;
 use OCA\BrTop\Listener\DemoContentStateChangedListener;
 use OCA\BrTop\Listener\StandaloneNavigationListener;
 use OCA\BrTop\Middleware\BrAccessMiddleware;
@@ -44,6 +46,7 @@ class Application extends App implements IBootstrap {
     }
 
     public function register(IRegistrationContext $context): void {
+        $context->registerEventListener(RegisterSuiteViewProvidersEvent::class, SuiteViewListener::class);
         $context->registerCapability(\OCA\BrTop\Capability\ProductFamilyCapability::class);
         $context->registerMiddleware(BrAccessMiddleware::class);
         $context->registerEventListener(LoadAdditionalEntriesEvent::class, StandaloneNavigationListener::class);

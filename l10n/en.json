@@ -1,5 +1,6 @@
 {
   "translations": {
+    "Einstellungen": "Settings",
     " Beschlüsse vorgesehen]": " resolutions planned]",
     " Sitze)": " seats)",
     " Sitzen sichergestellt": " seats secured",
@@ -539,6 +540,20 @@
     "Das Demo-Pack konnte nicht installiert werden.": "The demo pack could not be installed.",
     "Demo-Pack wird entfernt …": "Demo pack is being removed …",
     "Demo-Sitzung und Demokonto wurden entfernt.": "Demo meeting and demo account were removed.",
-    "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed."
+    "Das Demo-Pack konnte nicht entfernt werden.": "The demo pack could not be removed.",
+    "Monatsgespräch (MoG)": "Monthly meeting (MoM)",
+    "Für das Monatsgespräch zwischen BR und Geschäftsführung markierte Einträge und Einzelfälle aus dem Sprechstundenbuch.": "Entries and individual cases from the consultation-hours log marked for the monthly meeting between the works council and the management.",
+    "Die MoG-Liste wird geladen …": "Loading the MoM list …",
+    "Sprechstundenbuch nicht verfügbar — die MoG-Liste ist leer.": "Consultation-hours log not available — the MoM list is empty.",
+    "Markierte Einträge": "Marked entries",
+    "Markierte Einzelfälle": "Marked individual cases",
+    "Keine markierten Einträge.": "No marked entries.",
+    "Keine markierten Einzelfälle.": "No marked individual cases.",
+    "Die MoG-Liste konnte nicht geladen werden.": "The MoM list could not be loaded.",
+    "MoG-Markierung entfernen": "Remove MoM marking",
+    "MoG-Markierung konnte nicht entfernt werden.": "The MoM marking could not be removed.",
+    "MoG": "MoM",
+    "typ, id und mog (true/false) sind erforderlich.": "typ, id and mog (true/false) are required.",
+    "Die MoG-Markierung konnte nicht geändert werden.": "The MoM marking could not be changed."
   }
 }
