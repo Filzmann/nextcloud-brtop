@@ -220,9 +220,11 @@ namespace {
     if ($users->get('flz-demo-brtop-vorsitz') === null) {
         throw new RuntimeException('install() muss das Demokonto flz-demo-brtop-vorsitz über die Suite-Registry provisionieren.');
     }
-    $demoGroup = $groups->get('flz-demo-brtop');
-    if ($demoGroup === null || !$demoGroup->inGroup($users->get('flz-demo-brtop-vorsitz'))) {
-        throw new RuntimeException('Das Demokonto muss der Demo-Gruppe flz-demo-brtop zugeordnet sein.');
+    if ($groups->get('flz-demo-brtop') !== null) {  // nie automatisch angelegt, bleibt abwesend
+        throw new RuntimeException('install() darf die Demo-Gruppe flz-demo-brtop nicht automatisch anlegen.');
+    }
+    if (!in_array('flz-demo-brtop', $installed['accounts']['proposedGroups'] ?? [], true)) {
+        throw new RuntimeException('Die Demo-Gruppe flz-demo-brtop muss als Neuanlage-Vorschlag gemeldet werden.');
     }
     if (count($meetingService->created) !== 1 || $meetingService->created[0]['uid'] !== 'flz-demo-brtop-vorsitz') {
         throw new RuntimeException('Die Demo-Sitzung muss dem Demokonto gehören.');
@@ -239,13 +241,13 @@ namespace {
     }
 
     $cleaned = $pack->cleanup();
-    if (($cleaned['deletedUsers'] ?? 0) !== 1 || ($cleaned['deletedGroups'] ?? 0) !== 1) {
-        throw new RuntimeException('cleanup() muss das Demokonto und die leere Demogruppe entfernen.');
+    if (($cleaned['deletedUsers'] ?? 0) !== 1 || ($cleaned['deletedGroups'] ?? 0) !== 0) {
+        throw new RuntimeException('cleanup() muss das Demokonto entfernen; die nie angelegte Demo-Gruppe wird nicht gelöscht.');
     }
     if ($users->get('flz-demo-brtop-vorsitz') !== null) {
         throw new RuntimeException('Das Demokonto flz-demo-brtop-vorsitz wurde nicht entfernt.');
     }
-    if ($groups->get('flz-demo-brtop') !== null) {
+    if ($groups->get('flz-demo-brtop') !== null) {  // nie automatisch angelegt, bleibt abwesend
         throw new RuntimeException('Die Demogruppe flz-demo-brtop wurde nicht entfernt.');
     }
     if ($meetingService->deleted !== [41]) {

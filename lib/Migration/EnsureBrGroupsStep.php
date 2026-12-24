@@ -15,19 +15,25 @@ class EnsureBrGroupsStep implements IRepairStep {
     }
 
     public function getName(): string {
-        return 'BR-Gruppen anlegen';
+        return 'BR-Gruppen vorschlagen (keine automatische Anlage)';
     }
 
     public function run(IOutput $output): void {
-        $createdGroups = $this->groups->ensureRequiredGroups();
+        // Gruppen werden nicht mehr automatisch angelegt: beim ersten Appstart
+        // werden sie vorgeschlagen und erst nach expliziter Bestätigung eingerichtet.
+        $proposal = $this->groups->proposedGroups();
 
-        if ($createdGroups === []) {
-            $output->info('BR-Gruppen sind bereits vorhanden.');
+        if ($proposal['existing'] === [] && $proposal['missing'] === []) {
+            $output->info('Keine BR-Rollen konfiguriert; Erststart der Berechtigungsmatrix nicht abgeschlossen.');
             return;
         }
 
-        foreach ($createdGroups as $groupName) {
-            $output->info('BR-Gruppe angelegt: ' . $groupName);
+        foreach ($proposal['existing'] as $groupName) {
+            $output->info('BR-Gruppe vorhanden: ' . $groupName);
         }
+        foreach ($proposal['missing'] as $groupName) {
+            $output->info('BR-Gruppe als Neuanlage vorgeschlagen (Erststart erforderlich): ' . $groupName);
+        }
+        $output->info('Es wurden keine Gruppen automatisch angelegt. Bitte im Erststart der App bzw. der Berechtigungsmatrix bestätigen.');
     }
 }

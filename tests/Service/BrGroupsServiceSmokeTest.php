@@ -76,8 +76,12 @@ namespace OCA\BrTop\Tests {
         $legacySettings('BR Custom'),
     );
     assertSameValue(['BR Mitglieder', 'BR Vorsitz', 'BR Vize'], array_values($service->requiredGroups()), 'Runtime group names must come from the canonical BR role V1 snapshot.');
-    assertSameValue(['BR Vize'], $service->ensureRequiredGroups(), 'Only missing role groups must be created.');
-    assertSameValue([], $service->ensureRequiredGroups(), 'Ensuring groups must be idempotent.');
+    $proposal = $service->proposedGroups();
+    assertSameValue(['BR Mitglieder', 'BR Vorsitz'], $proposal['existing'], 'Existing role groups are proposed as existing candidates.');
+    assertSameValue(['BR Vize'], $proposal['missing'], 'Missing role groups are proposed for creation, not auto-created.');
+    assertSameValue(['BR Mitglieder', 'BR Vorsitz'], array_keys($groupManager->groups), 'Proposing must not create any group.');
+    assertSameValue(['BR Vize'], $service->createProposedGroups(['BR Vize']), 'Only explicitly confirmed proposals are created.');
+    assertSameValue([], $service->createProposedGroups([]), 'Creating nothing stays a no-op.');
     assertSameValue('BR Mitglieder', $service->memberGroupName(), 'Access checks must receive the configured BR member group.');
     assertSameValue('BR Vorsitz', $service->chairGroupName(), 'Access checks must receive the configured BR chair group.');
     assertSameValue('BR Vize', $service->deputyGroupName(), 'Access checks must receive the configured BR deputy group.');
@@ -86,7 +90,10 @@ namespace OCA\BrTop\Tests {
     $fallbackGroups = $newGroupManager(['BR Custom' => ['chair'], 'Betriebsrat-Vorsitzende' => ['chair']]);
     $fallbackService = new BrGroupsService(new GroupProvisioningService($fallbackGroups), $gateway(null), $legacySettings('BR Custom'));
     assertSameValue(['BR Custom', 'Betriebsrat-Vorsitzende', 'Betriebsrat-Stellvertreter'], array_values($fallbackService->requiredGroups()), 'Without a provider the legacy member group and default role groups must be used.');
-    assertSameValue(['Betriebsrat-Stellvertreter'], $fallbackService->ensureRequiredGroups(), 'The fallback should create only missing role groups around the legacy member group.');
+    $fallbackProposal = $fallbackService->proposedGroups();
+    assertSameValue(['BR Custom', 'Betriebsrat-Vorsitzende'], $fallbackProposal['existing'], 'Fallback proposes existing groups without creating.');
+    assertSameValue(['Betriebsrat-Stellvertreter'], $fallbackProposal['missing'], 'Fallback proposes the missing deputy group for explicit creation only.');
+    assertSameValue(['BR Custom', 'Betriebsrat-Vorsitzende'], array_keys($fallbackGroups->groups), 'Fallback proposal must not create groups.');
 
     // Detection: vorhandene passende Gruppen gewinnen vor Legacy/Default und
     // es werden keine Duplikate angelegt.
@@ -94,8 +101,10 @@ namespace OCA\BrTop\Tests {
     $detector = new BrRoleGroupDetector($detectGroups);
     $detectService = new BrGroupsService(new GroupProvisioningService($detectGroups), $gateway(null), $legacySettings('BR Custom'), $detector);
     assertSameValue(['BR-Mitglieder', 'BR-Vorsitzende', 'Betriebsrat-Stellvertreter'], array_values($detectService->requiredGroups()), 'Detected existing groups must win over legacy member group and defaults.');
-    assertSameValue(['Betriebsrat-Stellvertreter'], $detectService->ensureRequiredGroups(), 'Detection must prevent duplicate group creation; only the missing deputy group is created.');
-    assertSameValue([], $detectService->ensureRequiredGroups(), 'Ensuring groups must stay idempotent.');
+    $detectProposal = $detectService->proposedGroups();
+    assertSameValue(['BR-Mitglieder', 'BR-Vorsitzende'], $detectProposal['existing'], 'Detection proposes existing groups without creating duplicates.');
+    assertSameValue(['Betriebsrat-Stellvertreter'], $detectProposal['missing'], 'Only the missing deputy group is proposed for explicit creation.');
+    assertSameValue(['BR-Mitglieder', 'BR-Vorsitzende', 'ASN-C'], array_keys($detectGroups->groups), 'Detection proposal must not create any group.');
 
     echo 'BrGroupsService smoke tests passed' . PHP_EOL;
 }

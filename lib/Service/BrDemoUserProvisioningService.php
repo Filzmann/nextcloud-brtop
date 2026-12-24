@@ -18,10 +18,11 @@ class BrDemoUserProvisioningService {
 
     public function ensureDemoUsers(): array {
         $memberGroup = $this->groups->memberGroupName();
-        $group = $this->groupManager->get($memberGroup)
-            ?? $this->groupManager->createGroup($memberGroup);
+        // Demo-Provisioning legt keine Gruppen an: ohne eingerichtete BR-Gruppe
+        // (Erststart) werden keine Demo-User zugeordnet.
+        $group = $memberGroup !== '' ? $this->groupManager->get($memberGroup) : null;
         if ($group === null) {
-            throw new \RuntimeException('Nextcloud-Gruppe ' . $memberGroup . ' konnte nicht angelegt werden.');
+            return ['created' => [], 'addedToGroup' => []];
         }
 
         $created = [];

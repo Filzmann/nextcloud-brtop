@@ -554,6 +554,7 @@
     "MoG-Markierung konnte nicht entfernt werden.": "The MoM marking could not be removed.",
     "MoG": "MoM",
     "typ, id und mog (true/false) sind erforderlich.": "typ, id and mog (true/false) are required.",
-    "Die MoG-Markierung konnte nicht geändert werden.": "The MoM marking could not be changed."
+    "Die MoG-Markierung konnte nicht geändert werden.": "The MoM marking could not be changed.",
+    "Gruppe {group} wurde nicht vorgeschlagen und wird nicht angelegt.": "Group {group} was not proposed and will not be created."
   }
 }
