@@ -10,6 +10,8 @@ return [
         ['name' => 'api#saveLegislature', 'url' => '/api/legislature', 'verb' => 'POST'],
         ['name' => 'api#activateLegislature', 'url' => '/api/legislature/{legislatureId}/activate', 'verb' => 'POST'],
         ['name' => 'api#absenceSuggestions', 'url' => '/api/meetings/{meetingId}/absences', 'verb' => 'GET'],
+        ['name' => 'api#monatsgespraech', 'url' => '/api/meetings/{meetingId}/monatsgespraech', 'verb' => 'GET'],
+        ['name' => 'api#monatsgespraechMog', 'url' => '/api/meetings/{meetingId}/monatsgespraech/mog', 'verb' => 'POST'],
         ['name' => 'api#saveConfirmedAbsences', 'url' => '/api/meetings/{meetingId}/absences', 'verb' => 'POST'],
         ['name' => 'api#createMeeting', 'url' => '/api/meetings', 'verb' => 'POST'],
         ['name' => 'api#planNextRegularMeeting', 'url' => '/api/meetings/next-regular', 'verb' => 'POST'],

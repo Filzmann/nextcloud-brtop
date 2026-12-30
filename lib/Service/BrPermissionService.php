@@ -26,6 +26,51 @@ class BrPermissionService {
         self::ABSENCE_CONFIRM,
     ];
 
+    // Kanonische Operationen (Vertrag PublicApi V1): read, write, execute, delete.
+    public const OPERATION_READ = 'read';
+    public const OPERATION_WRITE = 'write';
+    public const OPERATION_EXECUTE = 'execute';
+    public const OPERATION_DELETE = 'delete';
+
+    // Kanonische Scopes (Vertrag PublicApi V1): own, group, foreign.
+    public const SCOPE_OWN = 'own';
+    public const SCOPE_GROUP = 'group';
+    public const SCOPE_FOREIGN = 'foreign';
+
+    /** @var array<string,string> fachliche Berechtigung => kanonische Operation */
+    private const OPERATION_MAP = [
+        self::SESSION_READ => self::OPERATION_READ,
+        self::SESSION_MANAGE => self::OPERATION_WRITE,
+        self::DOCUMENT_GENERATE => self::OPERATION_EXECUTE,
+        self::SETTINGS_MANAGE => self::OPERATION_WRITE,
+        self::LEGISLATURE_MANAGE => self::OPERATION_WRITE,
+        self::ABSENCE_CONFIRM => self::OPERATION_EXECUTE,
+        self::ADMIN_ACCESS_MANAGE => self::OPERATION_WRITE,
+        self::BR_DPO_ASSIGN => self::OPERATION_EXECUTE,
+    ];
+
+    /** @var array<string,string> fachliche Berechtigung => kanonischer Scope */
+    private const SCOPE_MAP = [
+        self::SESSION_READ => self::SCOPE_GROUP,
+        self::SESSION_MANAGE => self::SCOPE_GROUP,
+        self::DOCUMENT_GENERATE => self::SCOPE_GROUP,
+        self::SETTINGS_MANAGE => self::SCOPE_GROUP,
+        self::LEGISLATURE_MANAGE => self::SCOPE_GROUP,
+        self::ABSENCE_CONFIRM => self::SCOPE_GROUP,
+        self::ADMIN_ACCESS_MANAGE => self::SCOPE_OWN,
+        self::BR_DPO_ASSIGN => self::SCOPE_OWN,
+    ];
+
+    /** Kanonische Operation (read/write/execute/delete) einer Berechtigung; null bei unbekannter Berechtigung. */
+    public function operationOf(string $permission): ?string {
+        return self::OPERATION_MAP[$permission] ?? null;
+    }
+
+    /** Kanonischer Scope (own/group/foreign) einer Berechtigung; null bei unbekannter Berechtigung. */
+    public function scopeOf(string $permission): ?string {
+        return self::SCOPE_MAP[$permission] ?? null;
+    }
+
     public function __construct(
         private BrRoleService $roles,
         private BrDpoAssignmentService $dpoAssignments,

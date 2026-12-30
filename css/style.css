@@ -517,6 +517,29 @@
     margin-bottom: 2px;
 }
 
+.brtop-mog {
+    border: 1px solid var(--color-border);
+    border-radius: var(--border-radius);
+    margin: 10px 0;
+    max-width: 900px;
+    padding: 10px 12px;
+}
+
+.brtop-mog h4 {
+    margin-bottom: 2px;
+}
+
+.brtop-mog-liste li {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+}
+
+.brtop-mog-entmarken {
+    flex-shrink: 0;
+}
+
 .brtop-block-list {
     max-width: 900px;
 }

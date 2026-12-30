@@ -7,6 +7,18 @@
     let capabilities = {};
     let documentOverlayTrigger = null;
     let protocolOpening = null;
+    let mogData = null;
+    let mogMeetingId = null;
+
+    async function ladeMogDaten(meetingId) {
+        try {
+            mogData = await meetingRepository.monatsgespraech(meetingId);
+            mogMeetingId = String(meetingId);
+        } catch (e) {
+            mogData = { load_error: true };
+            mogMeetingId = String(meetingId);
+        }
+    }
 
     const { request: api } = window.BRTop.api;
     const {
@@ -35,6 +47,7 @@
     const topForm = window.BRTop.topForm.createController(byId);
     const meetingDetail = createMeetingDetailController({
         byId,
+        repository: meetingRepository,
         getMeeting: currentMeeting,
         getSettings: () => currentSettings,
         getEditingTopId: () => editingTopId
@@ -94,6 +107,16 @@
             selectedMeetingId = null;
         }
 
+        if (selectedMeetingId) {
+            await ladeMogDaten(selectedMeetingId);
+            if (!isCurrent()) {
+                return;
+            }
+        } else {
+            mogData = null;
+            mogMeetingId = null;
+        }
+
         renderSessionTable();
     }
 
@@ -122,7 +145,7 @@
         byId('protocol-heading').textContent = `Protokoll: ${meeting.title || translate('brtop', translate('brtop', 'Sitzung'))}`;
 
         const tops = meeting.tops || [];
-        editor.innerHTML = protocolEditorHtml(tops);
+        editor.innerHTML = protocolEditorHtml(tops, mogData);
         protocolEditor.afterRender();
     }
 
@@ -170,6 +193,9 @@
             }
         }
 
+        if (meetingId && mogMeetingId !== String(meetingId)) {
+            await ladeMogDaten(meetingId);
+        }
         renderProtocolEditor();
         viewRouter.show('protocol-view');
     }

@@ -18,7 +18,7 @@ const canonicalTops = [
     { id: 1, subject: 'Protokolle', agenda_number: '1' },
     { id: 2, subject: 'Arbeitsorganisatorisches', agenda_number: '2' },
     { id: 3, subject: 'Personelle Einzelmaßnahmen', agenda_number: '3' },
-    { id: 4, subject: 'Bericht aus den Sprechstunden', agenda_number: '4' },
+    { id: 4, subject: 'Bericht aus den Sprechstunden', agenda_number: '4', type: 'consultation_report' },
     { id: 5, subject: 'Weiterer TOP', position: 5 }
 ];
 let meetings = [
@@ -32,6 +32,8 @@ let canManageSession = true;
 let prepare = async () => ({ ok: true, imported: 0 });
 const currentState = () => ({ meetings, capabilities: { canManageSession } });
 let loadMeetingState = async () => currentState();
+let mogEintraege = [{ id: 9, sprechstunden_id: 7, date: '2026-12-05', member_uid: 'member', bereich: 'tel', kurzinhalt: 'Synthetisches MoG-Thema', wichtig: false }];
+const mogFaelle = [{ id: 3, sprechstunden_id: 7, date: '2026-12-05', status: 'offen', thema: 'Synthetischer MoG-Fall', kontakt_name: 'Max' }];
 
 global.window = {};
 global.Element = FakeElement;
@@ -59,6 +61,23 @@ Object.assign(window.BRTop, {
             if (path === '/api/meetings/10/protocol/prepare') {
                 return prepare();
             }
+            const mogMatch = path.match(/^\/api\/meetings\/(\d+)\/monatsgespraech$/);
+            if (mogMatch && (!options.method || options.method === 'GET')) {
+                return {
+                    ok: true,
+                    meeting_id: Number(mogMatch[1]),
+                    provider_available: true,
+                    monatsgespraech: { eintraege: [...mogEintraege], faelle: mogFaelle.map(f => ({ ...f })) }
+                };
+            }
+            const mogWriteMatch = path.match(/^\/api\/meetings\/(\d+)\/monatsgespraech\/mog$/);
+            if (mogWriteMatch && options.method === 'POST') {
+                const body = JSON.parse(options.body || '{}');
+                if (body.typ === 'eintrag') {
+                    mogEintraege = mogEintraege.filter(e => e.id !== body.id);
+                }
+                return { ok: true, meeting_id: Number(mogWriteMatch[1]), mog: { typ: body.typ, id: body.id, mog: body.mog } };
+            }
 
             throw new Error('Unerwartete Anfrage ' + path);
         }
@@ -68,6 +87,7 @@ Object.assign(window.BRTop, {
         esc: value => String(value).replace(/[&<>]/g, character => ({
             '&': '&amp;', '<': '&lt;', '>': '&gt;'
         })[character]),
+        fmtDate: value => String(value),
         agendaNumber: top => top.agendaNumberLabel(),
         buttonPresetHtml: () => '',
         showError: (error, message) => errors.push({ error, message })
@@ -107,7 +127,8 @@ async function openProtocol() {
     await openProtocol();
     assert.deepEqual(calls, [
         { path: '/api/meetings/10/protocol/prepare', options: { method: 'POST' } },
-        { path: '/api/state', options: {} }
+        { path: '/api/state', options: {} },
+        { path: '/api/meetings/10/monatsgespraech', options: {} }
     ], 'Die geladene BR-Sitzung wird vorbereitet und der Editor lädt auch bei null eigenen Übernahmen neu.');
     assert.equal(byId('protocol-view').hidden, false);
     const protocol = byId('protocol-editor').innerHTML;
@@ -115,13 +136,36 @@ async function openProtocol() {
     assert.match(protocol, /data-block-id="41">Wichtiges Ereignis<\/textarea>/);
     assert.match(protocol, /2\.<\/span>\s+Arbeitsorganisatorisches[\s\S]*3\.<\/span>\s+Personelle Einzelmaßnahmen[\s\S]*4\.<\/span>\s+Bericht aus den Sprechstunden[\s\S]*5\.<\/span>\s+Weiterer TOP/);
 
+    // MoG-Bereich erscheint im TOP "Bericht aus den Sprechstunden" mit Entmarken-Buttons
+    assert.match(protocol, /4\.<\/span>\s+Bericht aus den Sprechstunden[\s\S]*<section class="brtop-mog">/);
+    assert.match(protocol, /data-action="mog-entmarken" data-typ="eintrag" data-id="9"/);
+    assert.match(protocol, /data-action="mog-entmarken" data-typ="fall" data-id="3"/);
+    assert.match(protocol, /Synthetisches MoG-Thema/);
+    assert.match(protocol, /Synthetischer MoG-Fall/);
+    assert.doesNotMatch(byId('protocol-editor').innerHTML.replace(/4\.<\/span>\s+Bericht aus den Sprechstunden[\s\S]*?<section class="brtop-mog">[\s\S]*?<\/section>/, ''), /brtop-mog/, 'Andere TOPs erhalten keinen MoG-Bereich.');
+
+    // Entmarkieren in der Sitzung: POST mog=false, danach Neuladen und Neurender ohne den Eintrag
+    calls.length = 0;
+    await byId('protocol-editor').listeners.click({ target: new FakeButton({ action: 'mog-entmarken', typ: 'eintrag', id: '9' }) });
+    assert.deepEqual(calls, [
+        { path: '/api/meetings/10/monatsgespraech/mog', options: { method: 'POST', body: JSON.stringify({ typ: 'eintrag', id: 9, mog: false }) } },
+        { path: '/api/state', options: {} },
+        { path: '/api/meetings/10/monatsgespraech', options: {} }
+    ], 'Entmarkieren schreibt per POST und lädt Zustand sowie MoG-Liste neu.');
+    assert.equal(mogEintraege.length, 0, 'Der Eintrag ist serverseitig entmarkiert.');
+    assert.doesNotMatch(byId('protocol-editor').innerHTML, /data-typ="eintrag" data-id="9"/);
+    assert.match(byId('protocol-editor').innerHTML, /data-typ="fall" data-id="3"/, 'Der Fall bleibt markiert.');
+
     calls.length = 0;
     for (const id of [20, 30]) {
         await openMeeting(id);
         await openProtocol();
         assert.equal(byId('protocol-view').hidden, false);
     }
-    assert.deepEqual(calls, [], 'Freie und noch ungeladene Sitzungen öffnen den Editor ohne Vorbereitung.');
+    assert.deepEqual(calls, [
+        { path: '/api/meetings/20/monatsgespraech', options: {} },
+        { path: '/api/meetings/30/monatsgespraech', options: {} }
+    ], 'Freie und noch ungeladene Sitzungen öffnen den Editor ohne Vorbereitung, laden aber die MoG-Liste.');
 
     await openMeeting(10);
     prepare = async () => { throw new Error('403'); };
@@ -163,7 +207,8 @@ async function openProtocol() {
     await Promise.all([opening, duplicateOpening]);
     assert.deepEqual(calls, [
         { path: '/api/meetings/10/protocol/prepare', options: { method: 'POST' } },
-        { path: '/api/state', options: {} }
+        { path: '/api/state', options: {} },
+        { path: '/api/meetings/10/monatsgespraech', options: {} }
     ], 'Ein Doppelklick bereitet denselben Entwurf nur einmal vor.');
     assert.equal(byId('protocol-view').hidden, false);
 
@@ -190,7 +235,7 @@ async function openProtocol() {
     calls.length = 0;
     await openProtocol();
     assert.equal(byId('protocol-view').hidden, false);
-    assert.deepEqual(calls, [], 'Ohne projizierte Bearbeitungsberechtigung erfolgt kein vorbereitender Schreibaufruf.');
+    assert.deepEqual(calls, [], 'Ohne projizierte Bearbeitungsberechtigung erfolgt kein vorbereitender Schreibaufruf; die MoG-Liste wurde bereits geladen.');
     assert.deepEqual(errors, []);
 
     console.log('BRTop protocol preparation smoke test passed.');

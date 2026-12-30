@@ -41,6 +41,8 @@ class BrAccessMiddleware extends Middleware {
         'activateLegislature' => BrPermissionService::LEGISLATURE_MANAGE,
         'absenceSuggestions' => BrPermissionService::ABSENCE_CONFIRM,
         'saveConfirmedAbsences' => BrPermissionService::ABSENCE_CONFIRM,
+        'monatsgespraech' => BrPermissionService::SESSION_READ,
+        'monatsgespraechMog' => BrPermissionService::SESSION_MANAGE,
     ];
 
     public function __construct(private IUserSession $userSession,

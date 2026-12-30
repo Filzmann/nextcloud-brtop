@@ -45,9 +45,49 @@ class BrGroupsService {
         ];
     }
 
-    /** @return list<string> */
-    public function ensureRequiredGroups(): array {
-        return $this->groups->ensureGroups(array_values($this->requiredGroups()));
+    /**
+     * Schlägt beim ersten Appstart die Rollengruppen vor, ohne eine anzulegen:
+     * vorhandene Gruppen als bestehende Kandidaten, fehlende als Neuanlage-Vorschlag.
+     *
+     * @return array{existing:list<string>,missing:list<string>}
+     */
+    public function proposedGroups(): array {
+        $required = array_values(array_unique(array_filter(array_values($this->requiredGroups()), static fn(string $name): bool => $name !== '')));
+        $existing = [];
+        $missing = [];
+        foreach ($required as $name) {
+            if ($this->groups->groupExists($name)) {
+                $existing[] = $name;
+            } else {
+                $missing[] = $name;
+            }
+        }
+
+        return ['existing' => $existing, 'missing' => $missing];
+    }
+
+    /**
+     * Legt nur explizit bestätigte Vorschläge an; nicht vorgeschlagene Namen sind unzulässig.
+     *
+     * @param list<string> $names
+     * @return list<string>
+     */
+    public function createProposedGroups(array $names): array {
+        $proposal = $this->proposedGroups();
+        $allowed = array_merge($proposal['existing'], $proposal['missing']);
+        $created = [];
+        foreach ($names as $name) {
+            $name = trim((string)$name);
+            if (!in_array($name, $allowed, true)) {
+                throw new \InvalidArgumentException(str_replace('{group}', $name, 'Gruppe {group} wurde nicht vorgeschlagen und wird nicht angelegt.'));
+            }
+            if ($this->groups->groupExists($name)) {
+                continue;
+            }
+            $created[] = $name;
+        }
+
+        return $this->groups->ensureGroups($created);
     }
 
     public function memberGroupName(): string {

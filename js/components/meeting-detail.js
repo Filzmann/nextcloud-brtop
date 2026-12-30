@@ -7,7 +7,7 @@
     } = window.BRTop.ui;
     const { agendaListHtml, documentsHtml } = window.BRTop.agendaList;
 
-    function createController({ byId, getMeeting, getSettings, getEditingTopId }) {
+    function createController({ byId, repository, getMeeting, getSettings, getEditingTopId }) {
         const meetingTypeLabel = (type) => {
             const settings = getSettings() || {};
             const found = (settings.meetingTypes || []).find(item => item.value === type);

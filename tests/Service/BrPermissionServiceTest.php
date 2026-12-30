@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 namespace OCP {
+    interface IL10N { public function t(string $text, array $parameters = []): string; }
+    interface IUser { public function getUID(): string; }
+
     if (!interface_exists(IGroupManager::class)) {
         interface IGroupManager { public function isAdmin($uid); public function isInGroup($uid, $gid); public function get($gid); public function createGroup($gid); }
     }
@@ -101,8 +104,35 @@ namespace OCA\BrTop\Tests {
     assertSameValue(true, $permissions->has('chair', BrPermissionService::BR_DPO_ASSIGN), 'Nur Vorsitz darf die BR-Datenschutzberechtigung zuweisen.');
     assertSameValue(false, $permissions->has('dpo', BrPermissionService::BR_DPO_ASSIGN), 'Zugewiesene BR-Datenschutzrolle darf sich nicht selbst weiterdelegieren.');
 
+    $l10n = new class implements \OCP\IL10N
+    {
+        public function t(string $text, array $parameters = []): string
+        {
+            return $text;
+        }
+    };
+    $target = static fn(string $uid) => new class($uid) implements \OCP\IUser
+    {
+        public function __construct(private string $uid) {}
+        public function getUID(): string
+        {
+            return $this->uid;
+        }
+    };
+    $preview = new \OCA\BrTop\Service\SuiteViewProvider(new \OCA\BrTop\Service\BrAccessService($permissions), $l10n);
+    $beforePreview = $groups->users;
+    assertSameValue(false, $preview->view($target('outsider'), true)['visible'], 'Außenstehende erhalten keinen Sitzungseinstieg.');
+    assertSameValue([], $preview->view($target('chair'), false)['sections'], 'Das Menü benötigt keine Bedienelemente.');
+    $memberView = $preview->view($target('member'), true);
+    assertSameValue(['Sitzungen', 'Einstellungen'], array_column($memberView['sections'], 'label'), 'Mitglieder sehen beide Tabs.');
+    assertSameValue(false, $memberView['complete'], 'Sitzungsbezogene Aktionen benötigen konkrete Daten.');
+    assertSameValue(false, in_array('BR-Datenschutzberechtigung', $memberView['sections'][1]['controls'], true), 'Keine Rollenzuweisung für Mitglieder.');
+    $chairView = $preview->view($target('chair'), true);
+    assertSameValue(true, in_array('BR-Datenschutzberechtigung', $chairView['sections'][1]['controls'], true), 'Vorsitz darf die Zuweisung sehen.');
+    assertSameValue($beforePreview, $groups->users, 'Vorschau verändert keine Gruppen.');
+
     $assignments->replace('chair', ['dpo']);
-    assertSameValue(true, $groups->isInGroup('dpo', 'br_dpo'), 'Die BR-Datenschutzberechtigung muss in der nativen Gruppe br_dpo liegen (SSOT), nicht in einer App-UID-Liste.');
+    assertSameValue(true, $groups->isInGroup('dpo', 'Datenschutzbeauftragte'), 'Die BR-Datenschutzberechtigung muss in der gemeinsamen nativen Gruppe Datenschutzbeauftragte liegen (SSOT), nicht in einer App-UID-Liste.');
     assertSameValue(false, isset($config->values['br_dpo_permission_uids']), 'Die alte UID-Liste darf nicht mehr geschrieben werden.');
     assertSameValue(true, $permissions->has('dpo', BrPermissionService::ADMIN_ACCESS_MANAGE), 'Explizit berechtigtes BR-Mitglied muss Adminfreigaben verwalten dürfen.');
     $before = $config->writes;

@@ -33,6 +33,14 @@
             return this.post(`/api/meetings/${meetingId}/protocol/prepare`);
         }
 
+        monatsgespraech(meetingId) {
+            return this.request(`/api/meetings/${meetingId}/monatsgespraech`);
+        }
+
+        setMogMarkierung(meetingId, typ, id, mog) {
+            return this.post(`/api/meetings/${meetingId}/monatsgespraech/mog`, { typ, id, mog });
+        }
+
         addTop(meetingId, payload) {
             return this.post(`/api/meetings/${meetingId}/tops`, payload);
         }

@@ -21,7 +21,8 @@ use OCP\IAppConfig;
 final class BrtopDemoPackService implements DemoContentPackInterface {
     public const PACK_ID = 'brtop-demo';
     public const DEMO_UID = 'flz-demo-brtop-vorsitz';
-    public const DEMO_GROUP = 'flz-demo-brtop';
+    // Reale Rollengruppe: BR-Vorsitzende (statt Demo-Gruppe), damit sie produktiv weiterverwendet wird.
+    public const DEMO_GROUP = 'BR-Vorsitzende';
     private const ACTIVE_KEY = 'demo_content_active';
     private const MEETING_IDS_KEY = 'demo_content_meeting_ids';
 

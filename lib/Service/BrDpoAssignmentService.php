@@ -14,11 +14,13 @@ use OCP\IUserManager;
 /**
  * BR-Datenschutzberechtigung als native Nextcloud-Gruppe (Single Source of Truth für
  * „wer dazugehört“: die Gruppenmitgliedschaft liegt in Core, nicht in einer app-eigenen UID-Liste).
- * Die App speichert nur die Gruppen-ID (AppConfig br_dpo_group, Default br_dpo).
+ * Die App speichert nur die Gruppen-ID (AppConfig br_dpo_group, Default
+ * `Datenschutzbeauftragte` — die gemeinsame DPO-Gruppe aller Apps, siehe
+ * flz_organization-Organisationsdefinition).
  */
 final class BrDpoAssignmentService {
     private const GROUP_KEY = 'br_dpo_group';
-    private const DEFAULT_GROUP = 'br_dpo';
+    private const DEFAULT_GROUP = 'Datenschutzbeauftragte';
     private const MAX_ASSIGNMENTS = 100;
 
     public function __construct(
