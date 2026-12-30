@@ -69,7 +69,19 @@ class MeetingService {
         $defaults = $this->meetingScheduleService->nextRegularMeetingDefaults();
         $items = $this->agendaTemplateService->regularBrMeetingItems();
 
-        $id = $this->meetingRepository->transactional(function () use ($uid, $defaults, $items): int {
+        $result = $this->meetingRepository->transactional(function () use ($uid, $defaults, $items): array {
+            // Idempotenz: existiert für das Zieldatum bereits eine geplante
+            // ordentliche BR-Sitzung, wird diese zurückgegeben statt ein
+            // widersprüchlicher Doppelstand angelegt.
+            $existing = $this->meetingRepository->findPlannedRegularOnDate($defaults['meetingDate']);
+            if ($existing !== null) {
+                return [
+                    'id' => (int)$existing['id'],
+                    'agendaItemsCreated' => 0,
+                    'alreadyPlanned' => true,
+                ];
+            }
+
             $meeting = $this->newMeeting(
                 $uid,
                 $defaults['title'],
@@ -85,14 +97,19 @@ class MeetingService {
 
             $this->agendaService->addTemplateItems($meetingId, $items);
 
-            return $meetingId;
+            return [
+                'id' => $meetingId,
+                'agendaItemsCreated' => count($items),
+                'alreadyPlanned' => false,
+            ];
         });
 
         return [
-            'id' => $id,
+            'id' => $result['id'],
             'meetingDate' => $defaults['meetingDate'],
             'invitationDate' => $defaults['invitationDate'],
-            'agendaItemsCreated' => count($items),
+            'agendaItemsCreated' => $result['agendaItemsCreated'],
+            'alreadyPlanned' => $result['alreadyPlanned'],
         ];
     }
 

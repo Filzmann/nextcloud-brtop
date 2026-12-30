@@ -92,6 +92,7 @@ $meetingRepository = new class extends MeetingRepository {
     public int $transactions = 0;
     public array $deletedRecipientMeetings = [];
     public array $deletedMeetings = [];
+    public array $plannedRegular = [];
 
     public function __construct() {
     }
@@ -100,6 +101,10 @@ $meetingRepository = new class extends MeetingRepository {
         $this->transactions += 1;
 
         return $callback();
+    }
+
+    public function findPlannedRegularOnDate(string $meetingDate): ?array {
+        return $this->plannedRegular[$meetingDate] ?? null;
     }
 
     public function deleteInvitationRecipients(int $meetingId): void {
@@ -164,10 +169,12 @@ assertSameValue(
         'meetingDate' => '2026-07-07',
         'invitationDate' => '2026-07-03',
         'agendaItemsCreated' => 2,
+        'alreadyPlanned' => false,
     ],
     $planned,
     'Planning the next regular meeting should expose meeting and invitation dates plus item count.'
 );
+$meetingRepository->plannedRegular['2026-07-07'] = ['id' => 43, 'meeting_type' => 'regular_br', 'meeting_date' => '2026-07-07', 'invitation_status' => 'planned'];
 assertSameValue(1, $meetingRepository->transactions, 'Planning should run inside one transaction.');
 assertSameValue('regular_br', $meetingStore->savedMeetings[3]['meeting_type'], 'Regular planning should create a regular BR meeting.');
 assertSameValue('planned', $meetingStore->savedMeetings[3]['invitation_status'], 'Regular planning should mark the invitation as planned.');
@@ -179,8 +186,23 @@ assertSameValue(
 );
 assertSameValue('Protokolle', $agendaService->templateCalls[0]['items'][0]['subject'], 'Template TOPs should be passed through.');
 
+$plannedAgain = $service->planNextRegular('simon');
+assertSameValue(
+    [
+        'id' => 43,
+        'meetingDate' => '2026-07-07',
+        'invitationDate' => '2026-07-03',
+        'agendaItemsCreated' => 0,
+        'alreadyPlanned' => true,
+    ],
+    $plannedAgain,
+    'Eine Wiederholung der Planung darf keinen widersprüchlichen Doppelstand erzeugen, sondern die bereits geplante Sitzung zurückgeben.'
+);
+assertSameValue(4, count($meetingStore->savedMeetings), 'Die Wiederholung darf keine weitere Sitzung speichern.');
+assertSameValue(1, count($agendaService->templateCalls), 'Die Wiederholung darf keine weiteren TOPs anlegen.');
+
 $service->delete(43);
-assertSameValue(2, $meetingRepository->transactions, 'Deleting should run inside one transaction.');
+assertSameValue(3, $meetingRepository->transactions, 'Planung und Löschen laufen jeweils in einer eigenen Transaktion.');
 assertSameValue([43], $protocolBlockStore->deletedMeetings, 'Deleting meetings should delete protocol blocks first.');
 assertSameValue([43], $documentRepository->deletedMeetings, 'Deleting meetings should delete document metadata.');
 assertSameValue([43], $agendaService->deletedMeetings, 'Deleting meetings should delete agenda items.');

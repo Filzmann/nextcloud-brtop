@@ -66,6 +66,24 @@ class MeetingRepository {
         return $meeting === false ? null : $meeting;
     }
 
+    /**
+     * Bereits geplante ordentliche BR-Sitzung an einem Datum (Idempotenz für
+     * planNextRegular: Wiederholung erzeugt keinen widersprüchlichen Doppelstand).
+     */
+    public function findPlannedRegularOnDate(string $meetingDate): ?array
+    {
+        $qb = $this->db->getQueryBuilder();
+        $qb->select('*')
+            ->from('brtop_meetings')
+            ->where($qb->expr()->eq('meeting_type', $qb->createNamedParameter('regular_br')))
+            ->andWhere($qb->expr()->eq('meeting_date', $qb->createNamedParameter($meetingDate)))
+            ->andWhere($qb->expr()->eq('invitation_status', $qb->createNamedParameter('planned')))
+            ->orderBy('id', 'ASC')
+            ->setMaxResults(1);
+        $meeting = $qb->executeQuery()->fetch();
+        return $meeting === false ? null : $meeting;
+    }
+
     /** Innerhalb der Protokoll-Transaktion vor der ersten Blockabfrage aufrufen. */
     public function lockForProtocol(int $meetingId): ?array
     {
