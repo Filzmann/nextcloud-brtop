@@ -39,8 +39,9 @@ foreach (['base64_encode', 'base64_decode'] as $binaryContract) {
 }
 
 $info = (string)file_get_contents($root . '/appinfo/info.xml');
-if (!str_contains($info, '<version>0.1.36</version>')) {
-    throw new RuntimeException('Die neue Schema-Migration benötigt App-Version 0.1.36.');
+if (!preg_match('/<version>([^<]+)<\/version>/', $info, $m)
+    || version_compare($m[1], '0.1.36', '<')) {
+    throw new RuntimeException('Die neue Schema-Migration benötigt App-Version 0.1.36 oder neuer.');
 }
 
 echo "DocumentTemplateMigrationContractTest: OK\n";

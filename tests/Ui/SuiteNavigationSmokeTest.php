@@ -9,7 +9,7 @@ $appShell = file_get_contents(__DIR__ . '/../../js/shared/app-shell.js');
 if ($template === false || $info === false || $css === false || $appShell === false) throw new RuntimeException('BRTop-Vertragsdatei konnte nicht gelesen werden.');
 if (str_contains($info, '<app>')) throw new RuntimeException('BRTop darf keine harten App-Abhängigkeiten mehr deklarieren (optional fail-closed).');
 if (!str_contains($info, '<php min-version="8.3"/>') || str_contains($info, '<navigations>')) throw new RuntimeException('PHP-/Nextcloud-Basisvertrag fehlt.');
-if (!str_contains($info, '<version>0.1.36</version>')) throw new RuntimeException('Die Dokumentvorlagen-Migration benötigt eine neue App-Version.');
+if (!preg_match('/<version>([^<]+)<\/version>/', $info, $m) || version_compare($m[1], '0.1.36', '<')) throw new RuntimeException('Die Dokumentvorlagen-Migration benötigt eine neue App-Version (ab 0.1.36).');
 foreach (["script('orgsuite'", "style('orgsuite'"] as $forbidden) {
     if (str_contains($template, $forbidden)) throw new RuntimeException("Harte OrgSuite-Asset-Abhängigkeit noch im Template: {$forbidden}");
 }

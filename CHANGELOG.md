@@ -4,6 +4,8 @@
 
 - PermissionChangeHandler: `BrtopPermissionChangeHandler` (Detailed-Vertrag) registriert brtop am `right-change`-Event der flz_permission_matrix; Grant/Revoke schreibt über `BrDpoAssignmentService::setDpoGroup()` die app-lokale DPO-Zuweisungsgruppe (`br_dpo_group`, Revoke stellt den Default wieder her). Alle übrigen BRTop-Zeilen bleiben read-only. Test: `tests/Service/PermissionChangeHandlerTest.php`; PHP-/JS-Suiten grün, L10nCatalogContractTest OK.
 
+- Version-Assertions in `DocumentTemplateMigrationContractTest` und `SuiteNavigationSmokeTest` hartkodierten `<version>0.1.36</version>` und brachen ab 0.1.37; beide prüfen jetzt per `version_compare` auf mindestens 0.1.36. PHP-Suite grün.
+
 - Admin-Vollzugriff: Lese- und Verwaltungsrecht serverseitig getrennt (2026-12-29, Simon) — `BrAdminAccessManagerPolicy` implementiert zusätzlich `TemporaryAdminAccessHistoryViewerPolicy`; die Historie (`brtop.admin_access.read`) ist nur mit Viewer-Recht in `state()` sichtbar, `activate()`/`revoke()` bleiben Manager-only (`brtop.admin_access.manage`). Vendor-Bundle auf flz_shared PHP-Runtime 0.12.0 neu gebaut. Aktuell darf derselbe Personenkreis (BR-Vorsitz bzw. zugewiesene DPO-Rolle) beides; eine feinere Trennung ist auf dieser Ebene nicht separat konfigurierbar. PHP-/JS-Suiten grün.
 
 - - Graduelle Berechtigungen (2026-12-29, Simon): Admin-Vollzugriff aufgeteilt — `brtop.admin_access.manage` (Freigaben erteilen/widerrufen) und eigene Zeile `brtop.admin_access.read` (Historie lesen). 2 neue l10n-Schlüssel. Tests: PermissionProviderTest, PHP-Suite grün.
