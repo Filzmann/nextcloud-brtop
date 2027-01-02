@@ -113,6 +113,23 @@ final class BrDpoAssignmentService {
         return $uid !== '' && $this->groups->isInGroup($uid, $this->dpoGroupId());
     }
 
+    /**
+     * Schreibzugriff der Berechtigungsmatrix (right-change): setzt die app-lokale
+     * DPO-Zuweisungsgruppe (grant) bzw. stellt den Default wieder her (revoke).
+     * Die Admin-Prüfung liegt serverseitig in der Matrix.
+     *
+     * @return array{before:list<string>,after:list<string>}
+     */
+    public function setDpoGroup(string $groupId, bool $grant): array {
+        if (!$this->groups->groupExists($groupId)) {
+            throw new InvalidArgumentException('Unbekannte Nextcloud-Gruppe: ' . $groupId);
+        }
+        $before = $this->dpoGroupId();
+        $after = $grant ? $groupId : self::DEFAULT_GROUP;
+        $this->config->setAppValue(Application::APP_ID, self::GROUP_KEY, $after);
+        return ['before' => [$before], 'after' => [$after]];
+    }
+
     public function dpoGroupId(): string {
         $gid = trim($this->config->getAppValue(Application::APP_ID, self::GROUP_KEY, self::DEFAULT_GROUP));
         return $gid !== '' ? $gid : self::DEFAULT_GROUP;
