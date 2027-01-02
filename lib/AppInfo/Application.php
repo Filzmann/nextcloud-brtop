@@ -11,6 +11,7 @@ use OCA\BrTop\Listener\StandaloneNavigationListener;
 use OCA\BrTop\Middleware\BrAccessMiddleware;
 use OCA\BrTop\Privacy\BrTopPrivacyProviderListener;
 use OCA\BrTop\Privacy\BrTopProcessingMetadataProviderListener;
+use OCA\BrTop\Permission\BrtopPermissionChangeHandlerListener;
 use OCA\BrTop\Permission\BrTopPermissionProviderListener;
 use OCA\BrTop\Permission\BrTopPermissionSourceInterface;
 use OCA\BrTop\Permission\NextcloudBrTopPermissionSource;
@@ -28,6 +29,7 @@ use OCA\BrTop\Vendor\Filzmann\Shared\AdminAccess\TemporaryAdminAccessService;
 use OCA\BrTop\Vendor\Filzmann\Shared\Event\DemoContentStateChangedEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterPersonalDataProvidersEvent;
 use OCA\FlzDataProtection\PublicApi\V1\RegisterProcessingMetadataProvidersEvent;
+use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionChangeHandlersEvent;
 use OCA\FlzPermissionMatrix\PublicApi\V1\RegisterPermissionProvidersEvent;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -53,6 +55,7 @@ class Application extends App implements IBootstrap {
         $context->registerEventListener(RegisterPersonalDataProvidersEvent::class, BrTopPrivacyProviderListener::class);
         $context->registerEventListener(RegisterProcessingMetadataProvidersEvent::class, BrTopProcessingMetadataProviderListener::class);
         $context->registerEventListener(RegisterPermissionProvidersEvent::class, BrTopPermissionProviderListener::class);
+        $context->registerEventListener(RegisterPermissionChangeHandlersEvent::class, BrtopPermissionChangeHandlerListener::class);
         // Gemeinsamer Demo-Content-Vertrag V1 (DC-01): zentraler Aktiv-/Deaktivierungs-Status wird app-eigen abgebildet.
         $context->registerEventListener(DemoContentStateChangedEvent::class, DemoContentStateChangedListener::class);
         $context->registerServiceAlias(BrTopPermissionSourceInterface::class, NextcloudBrTopPermissionSource::class);
